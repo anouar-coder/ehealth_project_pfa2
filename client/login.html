@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>E-Health Platform — Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy: #0D2B3E;
+      --teal: #0C7B73;
+      --line: #E8ECEB;
+      --bg:   #F7F8F6;
+      --muted:#9EADB6;
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;background:var(--bg);}
+
+    /* LEFT PANEL */
+    .left-panel{
+      width:440px;flex-shrink:0;background:var(--navy);
+      display:flex;flex-direction:column;justify-content:space-between;
+      padding:48px 44px;position:relative;overflow:hidden;
+    }
+    .left-panel::before{
+      content:'';position:absolute;
+      right:-80px;top:-80px;
+      width:320px;height:320px;border-radius:50%;
+      background:rgba(12,123,115,.12);
+    }
+    .left-panel::after{
+      content:'';position:absolute;
+      left:-60px;bottom:-60px;
+      width:260px;height:260px;border-radius:50%;
+      background:rgba(255,255,255,.03);
+    }
+    .lp-logo{
+      font-family:'Lora',serif;font-size:1.4rem;font-weight:700;color:#fff;
+      display:flex;align-items:center;gap:12px;position:relative;z-index:1;
+    }
+    .lp-logo .icon{
+      width:36px;height:36px;background:var(--teal);border-radius:10px;
+      display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    }
+    .lp-logo .icon svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;}
+    .lp-content{position:relative;z-index:1;}
+    .lp-content h1{
+      font-family:'Lora',serif;font-size:2rem;font-weight:700;color:#fff;
+      line-height:1.25;margin-bottom:16px;
+    }
+    .lp-content p{font-size:.88rem;color:rgba(255,255,255,.45);line-height:1.7;max-width:300px;}
+    .role-chips{
+      display:flex;flex-wrap:wrap;gap:8px;margin-top:28px;position:relative;z-index:1;
+    }
+    .role-chip{
+      background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
+      color:rgba(255,255,255,.6);font-size:.72rem;padding:5px 12px;
+      border-radius:20px;transition:all .3s;
+    }
+    .role-chip.active{
+      background:var(--teal);border-color:var(--teal);color:#fff;
+      transform:scale(1.05);
+    }
+    .lp-footer{font-size:.72rem;color:rgba(255,255,255,.25);position:relative;z-index:1;}
+
+    /* RIGHT PANEL */
+    .right-panel{
+      flex:1;display:flex;align-items:center;justify-content:center;
+      padding:40px 24px;
+    }
+    .form-box{width:400px;max-width:100%;}
+    .form-box h2{
+      font-family:'Lora',serif;font-size:1.6rem;font-weight:700;
+      color:var(--navy);margin-bottom:6px;
+    }
+    .form-box .sub{font-size:.83rem;color:var(--muted);margin-bottom:32px;}
+
+    /* ROLE PREVIEW BANNER - shown after role select */
+    .role-banner{
+      border-radius:10px;padding:14px 16px;margin-bottom:20px;
+      display:none;
+      align-items:center;gap:12px;
+      border:1px solid var(--line);
+      transition:all .3s;
+    }
+    .role-banner.show{display:flex;}
+    .role-banner .rb-icon{
+      width:36px;height:36px;border-radius:8px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:1.1rem;flex-shrink:0;
+    }
+    .role-banner .rb-name{font-size:.85rem;font-weight:600;color:var(--navy);}
+    .role-banner .rb-desc{font-size:.72rem;color:var(--muted);margin-top:1px;}
+
+    /* TABS */
+    .tabs{display:flex;background:#F0F2F1;border-radius:9px;padding:4px;margin-bottom:24px;}
+    .tab{flex:1;text-align:center;padding:10px;cursor:pointer;border-radius:7px;
+         transition:all .25s;font-size:.85rem;font-weight:500;color:var(--muted);}
+    .tab.active{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(13,43,62,.08);}
+
+    /* FORM ELEMENTS */
+    .form-group{margin-bottom:16px;}
+    .form-group label{display:block;font-size:.75rem;font-weight:600;color:#607D8B;
+                      letter-spacing:.03em;margin-bottom:6px;}
+    .form-group input,.form-group select{
+      width:100%;padding:11px 13px;border:1.5px solid var(--line);
+      border-radius:9px;font-size:.88rem;font-family:'DM Sans',sans-serif;
+      color:var(--navy);background:#fff;transition:all .2s;
+    }
+    .form-group input:focus,.form-group select:focus{
+      outline:none;border-color:var(--teal);
+      box-shadow:0 0 0 3px rgba(12,123,115,.1);
+    }
+    .btn-submit{
+      width:100%;padding:13px;border:none;border-radius:9px;
+      font-size:.92rem;font-weight:600;font-family:'DM Sans',sans-serif;
+      cursor:pointer;transition:all .2s;color:#fff;
+      background:var(--navy);
+      display:flex;align-items:center;justify-content:center;gap:8px;
+      margin-top:8px;
+    }
+    .btn-submit:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(13,43,62,.2);}
+    .msg{
+      margin-top:14px;padding:11px 14px;border-radius:8px;
+      text-align:center;font-size:.83rem;display:none;
+    }
+    .msg.error{background:#FDECEA;color:#D64045;display:block;}
+    .msg.success{background:#E8F5ED;color:#2D7D46;display:block;}
+
+    .divider{text-align:center;color:var(--muted);font-size:.75rem;margin:20px 0;
+             position:relative;}
+    .divider::before,.divider::after{
+      content:'';position:absolute;top:50%;width:calc(50% - 20px);height:1px;
+      background:var(--line);
+    }
+    .divider::before{left:0;} .divider::after{right:0;}
+
+    .test-link{
+      text-align:center;margin-top:20px;font-size:.78rem;color:var(--muted);
+    }
+    .test-link a{color:var(--teal);text-decoration:none;cursor:pointer;}
+    .test-link a:hover{text-decoration:underline;}
+
+    /* SPINNER */
+    .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);
+             border-top-color:#fff;border-radius:50%;
+             animation:spin .6s linear infinite;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+
+    @media(max-width:760px){.left-panel{display:none;}.form-box{width:100%;max-width:420px;}}
+  </style>
+</head>
+<body>
+
+<!-- LEFT PANEL -->
+<div class="left-panel">
+  <div class="lp-logo">
+    <div class="icon">
+      <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+    </div>
+    E-Health Platform
+  </div>
+  <div class="lp-content">
+    <h1>Blockchain-secured health data access</h1>
+    <p>Role-based access control for all healthcare stakeholders. Every access event is permanently recorded on the blockchain.</p>
+    <div class="role-chips" id="leftRoleChips">
+      <div class="role-chip">👤 Patient</div>
+      <div class="role-chip">👨‍⚕️ Doctor</div>
+      <div class="role-chip">🏥 Hospital</div>
+      <div class="role-chip">💰 Insurance</div>
+      <div class="role-chip">🔬 Researcher</div>
+      <div class="role-chip">⚙️ Tech System</div>
+      <div class="role-chip">⚖️ Legal</div>
+      <div class="role-chip">👪 Family</div>
+    </div>
+  </div>
+  <div class="lp-footer">E-Health Platform · Blockchain Access Control</div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="right-panel">
+  <div class="form-box">
+    <h2>Welcome back</h2>
+    <p class="sub">Sign in to access your health portal</p>
+
+    <!-- Role preview banner (shown after role selected in register) -->
+    <div class="role-banner" id="roleBanner">
+      <div class="rb-icon" id="rbIcon">👤</div>
+      <div>
+        <div class="rb-name" id="rbName">Patient Portal</div>
+        <div class="rb-desc" id="rbDesc">Full access to your own health records</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab active" id="tabLogin" onclick="showTab('login')">Sign In</div>
+      <div class="tab" id="tabRegister" onclick="showTab('register')">Register</div>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="your@email.com"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••"/>
+      </div>
+      <button class="btn-submit" id="loginBtn" onclick="login()">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+        Sign In
+      </button>
+      <div id="loginMsg" class="msg"></div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="registerForm" style="display:none;">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="regName" placeholder="Jean Dupont"/>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="regEmail" placeholder="your@email.com"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="regPassword" placeholder="••••••••"/>
+      </div>
+      <div class="form-group">
+        <label>Your Role</label>
+        <select id="regRole" onchange="onRoleChange(this.value)">
+          <option value="PA">👤 Patient (PA)</option>
+          <option value="PF">👪 Family Member (PF)</option>
+          <option value="HP">👨‍⚕️ Doctor (HP)</option>
+          <option value="HI">🏥 Hospital (HI)</option>
+          <option value="IN">💰 Insurance (IN)</option>
+          <option value="RE">🔬 Researcher (RE)</option>
+          <option value="TS">⚙️ Tech System (TS)</option>
+          <option value="LS">⚖️ Legal System (LS)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Blockchain Address <span style="color:var(--muted);font-weight:400;">(optional)</span></label>
+        <input type="text" id="regAddress" placeholder="0x..."/>
+      </div>
+      <button class="btn-submit" id="registerBtn" onclick="register()">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+        Create Account
+      </button>
+      <div id="registerMsg" class="msg"></div>
+    </div>
+
+    <div class="test-link">
+      <a onclick="testConnection()">🔗 Test server connection</a>
+      <span id="testResult"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_URL = '/api';
+  if (localStorage.getItem('token')) {
+    const u = JSON.parse(localStorage.getItem('user') || '{}');
+    window.location.href = getRoleRoute(u.role);
+  }
+
+  const ROLE_CONFIG = {
+    PA: { emoji:'👤', name:'Patient Portal',      desc:'Full access to your own health records',           color:'#0C7B73', bg:'#E4F4F2' },
+    PF: { emoji:'👪', name:'Family Portal',        desc:'Request consent-based access to family records',   color:'#A0184A', bg:'#FCEDF3' },
+    HP: { emoji:'👨‍⚕️', name:'Clinical Portal',    desc:'Medical records access for healthcare providers',  color:'#1A5F9E', bg:'#E3EEF8' },
+    HI: { emoji:'🏥', name:'Hospital Admin',        desc:'Operational and administrative data access',       color:'#5C3D99', bg:'#EDE8F8' },
+    IN: { emoji:'💰', name:'Claims Portal',         desc:'Financial data for insurance claims processing',   color:'#C05621', bg:'#FEF0E7' },
+    RE: { emoji:'🔬', name:'Research Portal',       desc:'Anonymized and aggregated data for research',      color:'#6B2FA0', bg:'#F3EBF9' },
+    TS: { emoji:'⚙️', name:'System Portal',        desc:'System monitoring and technical data access',      color:'#007B7F', bg:'#E0F4F5' },
+    LS: { emoji:'⚖️', name:'Legal Portal',         desc:'Court-order verified confidential data access',    color:'#7B5E3A', bg:'#F5EFE8' },
+  };
+
+  function getRoleRoute(role) {
+    const routes = {
+      PA:'/patient-dashboard', PF:'/family-dashboard',
+      HP:'/doctor-dashboard',  HI:'/hospital-dashboard',
+      IN:'/insurance-dashboard',RE:'/researcher-dashboard',
+      TS:'/tech-dashboard',    LS:'/legal-dashboard'
+    };
+    return routes[role] || '/dashboard';
+  }
+
+  function onRoleChange(role) {
+    const cfg = ROLE_CONFIG[role];
+    if (!cfg) return;
+    const banner = document.getElementById('roleBanner');
+    const chips  = document.querySelectorAll('.role-chip');
+    const roleLabels = {PA:'Patient',PF:'Family',HP:'Doctor',HI:'Hospital',IN:'Insurance',RE:'Researcher',TS:'Tech System',LS:'Legal'};
+    chips.forEach(c => {
+      c.classList.toggle('active', c.textContent.includes(roleLabels[role]||''));
+    });
+    document.getElementById('rbIcon').textContent = cfg.emoji;
+    document.getElementById('rbName').textContent = cfg.name;
+    document.getElementById('rbDesc').textContent = cfg.desc;
+    banner.style.background   = cfg.bg;
+    banner.style.borderColor  = cfg.color + '33';
+    document.getElementById('rbIcon').style.background = cfg.bg;
+    banner.classList.add('show');
+    document.querySelector('.btn-submit').style.background = cfg.color;
+  }
+
+  function showTab(tab) {
+    const isLogin = tab === 'login';
+    document.getElementById('loginForm').style.display    = isLogin ? 'block' : 'none';
+    document.getElementById('registerForm').style.display = isLogin ? 'none'  : 'block';
+    document.getElementById('tabLogin').classList.toggle('active', isLogin);
+    document.getElementById('tabRegister').classList.toggle('active', !isLogin);
+    document.getElementById('roleBanner').classList.remove('show');
+    document.querySelector('.btn-submit').style.background = 'var(--navy)';
+    document.querySelectorAll('.role-chip').forEach(c => c.classList.remove('active'));
+    document.getElementById('loginMsg').className    = 'msg';
+    document.getElementById('registerMsg').className = 'msg';
+  }
+
+  async function login() {
+    const email    = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const btn      = document.getElementById('loginBtn');
+    const msg      = document.getElementById('loginMsg');
+    msg.className  = 'msg';
+    if (!email || !password) { showMsg(msg,'error','Please fill in all fields'); return; }
+    btn.innerHTML  = '<div class="spinner"></div> Signing in…';
+    btn.disabled   = true;
+    try {
+      const res  = await fetch(`${API_URL}/auth/login`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({email, password})
+      });
+      const data = await res.json();
+      if (data.success) {
+        const cfg = ROLE_CONFIG[data.user.role];
+        if (cfg) {
+          const banner = document.getElementById('roleBanner');
+          document.getElementById('rbIcon').textContent = cfg.emoji;
+          document.getElementById('rbName').textContent = cfg.name;
+          document.getElementById('rbDesc').textContent = 'Redirecting to your portal…';
+          banner.style.background  = cfg.bg;
+          banner.style.borderColor = cfg.color + '33';
+          document.getElementById('rbIcon').style.background = cfg.bg;
+          banner.classList.add('show');
+          btn.style.background = cfg.color;
+        }
+        showMsg(msg,'success','✓ Login successful — redirecting…');
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user',  JSON.stringify(data.user));
+        setTimeout(() => { window.location.href = getRoleRoute(data.user.role); }, 1400);
+      } else {
+        showMsg(msg,'error', data.error || 'Invalid credentials');
+        btn.innerHTML = '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg> Sign In';
+        btn.disabled = false;
+      }
+    } catch(e) {
+      showMsg(msg,'error','Connection error — is the server running?');
+      btn.innerHTML = 'Sign In'; btn.disabled = false;
+    }
+  }
+
+  async function register() {
+    const full_name        = document.getElementById('regName').value.trim();
+    const email            = document.getElementById('regEmail').value.trim();
+    const password         = document.getElementById('regPassword').value;
+    const role             = document.getElementById('regRole').value;
+    const blockchain_address = document.getElementById('regAddress').value.trim() || null;
+    const btn = document.getElementById('registerBtn');
+    const msg = document.getElementById('registerMsg');
+    msg.className = 'msg';
+    if (!full_name||!email||!password||!role) { showMsg(msg,'error','Please fill in all required fields'); return; }
+    btn.innerHTML = '<div class="spinner"></div> Creating account…';
+    btn.disabled  = true;
+    try {
+      const res  = await fetch(`${API_URL}/auth/register`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({full_name, email, password, role, blockchain_address})
+      });
+      const data = await res.json();
+      if (data.success) {
+        showMsg(msg,'success','✓ Account created — redirecting…');
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user',  JSON.stringify(data.user));
+        const cfg = ROLE_CONFIG[role];
+        if (cfg) btn.style.background = cfg.color;
+        setTimeout(() => { window.location.href = getRoleRoute(data.user.role); }, 1400);
+      } else {
+        showMsg(msg,'error', data.error || 'Registration failed');
+        btn.innerHTML = 'Create Account'; btn.disabled = false;
+      }
+    } catch(e) {
+      showMsg(msg,'error','Connection error'); btn.innerHTML = 'Create Account'; btn.disabled = false;
+    }
+  }
+
+  async function testConnection() {
+    const el = document.getElementById('testResult');
+    el.innerHTML = ' Testing…';
+    try {
+      const res  = await fetch(`${API_URL}/test`);
+      const data = await res.json();
+      el.innerHTML = ` <span style="color:#2D7D46;">✓ ${data.message||'Connected'}</span>`;
+    } catch(e) {
+      el.innerHTML = ' <span style="color:#D64045;">✗ Cannot connect</span>';
+    }
+  }
+
+  function showMsg(el, type, text) { el.className = `msg ${type}`; el.textContent = text; }
+</script>
+</body>
+</html>

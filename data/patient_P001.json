@@ -1,0 +1,111 @@
+{
+  "patientId": "P001",
+  "name": "anwar Dupont",
+  "pid": {
+    "FN": "anwar Dupont",
+    "SSN": "123-45-6789",
+    "AD": "10 Rue de la Santé, Paris, France",
+    "PN": "+33 6 12 34 56 78",
+    "EM": "anwar@test.com",
+    "DB": "15/06/1980",
+    "GE": "Female"
+  },
+  "md": {
+    "CD": {
+      "diagnosis": "Heart failure",
+      "diagnosisDate": "2020-04-03",
+      "severity": "Moderate",
+      "symptoms": ["shortness of breath", "fatigue"],
+      "latestTest": {
+        "date": "2025-04-15",
+        "type": "Echocardiogram",
+        "result": "Ejection fraction 45%"
+      }
+    },
+    "PhD": {
+      "medications": [
+        {
+          "name": "Bioprolol",
+          "dosage": "5 mg",
+          "frequency": "daily",
+          "prescribedDate": "2020-04-03"
+        },
+        {
+          "name": "Lisinopril",
+          "dosage": "10 mg",
+          "frequency": "daily",
+          "prescribedDate": "2021-06-15"
+        }
+      ]
+    },
+    "MHD": {
+      "conditions": [
+        {
+          "name": "Type 2 diabetes",
+          "diagnosedDate": "2015-03-12"
+        }
+      ],
+      "surgeries": [
+        {
+          "name": "Appendectomy",
+          "date": "2018-08-22"
+        }
+      ],
+      "familyHistory": {
+        "father": "Hypertension",
+        "mother": "None significant"
+      }
+    },
+    "MIoTD": {
+      "heartRate": [
+        { "date": "2025-04-20", "value": 120 },
+        { "date": "2025-04-21", "value": 100 },
+        { "date": "2025-04-22", "value": 85 }
+      ],
+      "bloodPressure": [
+        { "date": "2025-04-20", "systolic": 140, "diastolic": 90 },
+        { "date": "2025-04-22", "systolic": 135, "diastolic": 85 }
+      ],
+      "glucose": [
+        { "date": "2025-04-20", "value": 7.2 },
+        { "date": "2025-04-22", "value": 6.8 }
+      ]
+    },
+    "TD": {
+      "consultationDate": "2025-04-25",
+      "duration": 15,
+      "healthcareProfessional": "Cardiologist",
+      "symptomsReported": "Palpitations and shortness of breath",
+      "preliminaryDiagnosis": "Suspected arrhythmia, requires remote ECG",
+      "recommendations": "Schedule an ECG within 7 days, avoid strenuous activity",
+      "followUp": "In-person consultation if symptoms persist after ECG"
+    }
+  },
+  "afd": {
+    "ADNonClin": {
+      "insuranceNumber": "352049183765",
+      "nationality": "French",
+      "maritalStatus": "Married",
+      "educationLevel": "Master's degree",
+      "employmentStatus": "Nurse at CHU Lyon"
+    },
+    "ADClin": {
+      "admissionDate": "2025-03-01",
+      "dischargeDate": "2025-03-10",
+      "hospitalUnit": "Oncology",
+      "attendingPhysician": "Dr. Smith",
+      "hospitalizationStatus": "Emergency"
+    },
+    "FD": {
+      "invoiceNumber": "INV-2025-00987",
+      "dateOfService": "2025-03-10",
+      "totalCost": "3250 €",
+      "serviceDetails": {
+        "hospitalization": { "days": 5, "cost": "2000 €" },
+        "medication": { "cost": "850 €" },
+        "consultation": { "cost": "400 €" }
+      },
+      "insuranceProvider": "Mutuelle Santé+"
+    }
+  }
+}

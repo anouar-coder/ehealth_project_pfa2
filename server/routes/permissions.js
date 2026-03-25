@@ -1,0 +1,77 @@
+// server/routes/permissions.js
+const express = require('express');
+const db = require('../config/database');
+const auth = require('../middleware/auth');
+
+const router = express.Router();
+
+// ===========================================
+// GET MY PERMISSIONS (for patient)
+// ===========================================
+router.get('/my', auth.verifyToken, async (req, res) => {
+    try {
+        if (req.user.role !== 'PA') {
+            return res.status(403).json({ error: 'Only patients can view permissions' });
+        }
+
+        const patient = await db.get(
+            'SELECT patient_id FROM patients WHERE user_id = ?',
+            [req.user.id]
+        );
+
+        if (!patient) {
+            return res.status(404).json({ error: 'Patient record not found' });
+        }
+
+        const familyPermissions = await db.all(
+            `SELECT 
+                fr.id,
+                fr.patient_id,
+                fr.family_member_id as grantee_id,
+                u.full_name,
+                u.email,
+                u.role as grantee_role,
+                'ALL' as data_category,
+                fr.relationship as note,
+                fr.expires_at,
+                CASE WHEN fr.status = 'approved' THEN 1 ELSE 0 END as is_active,
+                fr.created_at
+            FROM family_relationships fr
+            JOIN users u ON fr.family_member_id = u.id
+            WHERE fr.patient_id = ? AND fr.status = 'approved'`,
+            [patient.patient_id]
+        );
+
+        const legalPermissions = await db.all(
+            `SELECT 
+                lr.id,
+                lr.patient_id,
+                NULL as grantee_id,
+                lr.judge_name as full_name,
+                NULL as email,
+                'LS' as grantee_role,
+                'ALL' as data_category,
+                lr.case_number as note,
+                lr.challenge_deadline as expires_at,
+                CASE WHEN lr.status = 'approved' THEN 1 ELSE 0 END as is_active,
+                lr.created_at
+            FROM legal_requests lr
+            WHERE lr.patient_id = ? AND lr.status = 'approved'`,
+            [patient.patient_id]
+        );
+
+        const permissions = [...familyPermissions, ...legalPermissions];
+
+        res.json({
+            success: true,
+            permissions,
+            patientId: patient.patient_id
+        });
+
+    } catch (error) {
+        console.error('Error loading permissions:', error);
+        res.status(500).json({ error: 'Failed to load permissions' });
+    }
+});
+
+module.exports = router;

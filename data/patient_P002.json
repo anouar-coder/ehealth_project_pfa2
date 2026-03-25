@@ -1,0 +1,111 @@
+{
+  "patientId": "P002",
+  "name": "Marie Lambert",
+  "pid": {
+    "FN": "Marie Lambert",
+    "SSN": "234-56-7890",
+    "AD": "25 Rue de la Paix, Lyon, France",
+    "PN": "+33 6 23 45 67 89",
+    "EM": "marie@test.com",
+    "DB": "22/11/1985",
+    "GE": "Female"
+  },
+  "md": {
+    "CD": {
+      "diagnosis": "Breast cancer",
+      "diagnosisDate": "2022-06-15",
+      "severity": "Stage II",
+      "symptoms": ["lump in breast", "fatigue"],
+      "latestTest": {
+        "date": "2025-03-10",
+        "type": "Mammography",
+        "result": "Stable"
+      }
+    },
+    "PhD": {
+      "medications": [
+        {
+          "name": "Tamoxifen",
+          "dosage": "20 mg",
+          "frequency": "daily",
+          "prescribedDate": "2022-06-20"
+        },
+        {
+          "name": "Ondansetron",
+          "dosage": "8 mg",
+          "frequency": "as needed",
+          "prescribedDate": "2022-06-20"
+        }
+      ]
+    },
+    "MHD": {
+      "conditions": [
+        {
+          "name": "Hypertension",
+          "diagnosedDate": "2020-01-10"
+        }
+      ],
+      "surgeries": [
+        {
+          "name": "Lumpectomy",
+          "date": "2022-07-05"
+        }
+      ],
+      "familyHistory": {
+        "mother": "Breast cancer",
+        "sister": "None significant"
+      }
+    },
+    "MIoTD": {
+      "heartRate": [
+        { "date": "2025-03-15", "value": 82 },
+        { "date": "2025-03-16", "value": 88 },
+        { "date": "2025-03-17", "value": 79 }
+      ],
+      "bloodPressure": [
+        { "date": "2025-03-15", "systolic": 135, "diastolic": 88 },
+        { "date": "2025-03-17", "systolic": 130, "diastolic": 85 }
+      ],
+      "glucose": [
+        { "date": "2025-03-15", "value": 5.6 },
+        { "date": "2025-03-17", "value": 5.4 }
+      ]
+    },
+    "TD": {
+      "consultationDate": "2025-03-18",
+      "duration": 25,
+      "healthcareProfessional": "Oncologist",
+      "symptomsReported": "Mild fatigue, no new lumps",
+      "preliminaryDiagnosis": "Stable condition",
+      "recommendations": "Continue current medication, follow-up in 3 months",
+      "followUp": "Next mammography scheduled for June 2025"
+    }
+  },
+  "afd": {
+    "ADNonClin": {
+      "insuranceNumber": "462738194756",
+      "nationality": "French",
+      "maritalStatus": "Married",
+      "educationLevel": "Bachelor's degree",
+      "employmentStatus": "Teacher"
+    },
+    "ADClin": {
+      "admissionDate": "2022-06-15",
+      "dischargeDate": "2022-07-10",
+      "hospitalUnit": "Oncology",
+      "attendingPhysician": "Dr. Dubois",
+      "hospitalizationStatus": "Scheduled"
+    },
+    "FD": {
+      "invoiceNumber": "INV-2022-01834",
+      "dateOfService": "2022-07-10",
+      "totalCost": "8750 €",
+      "serviceDetails": {
+        "surgery": { "cost": "5200 €" },
+        "medication": { "cost": "2350 €" },
+        "consultation": { "cost": "1200 €" }
+      },
+      "insuranceProvider": "MGEN"
+    }
+  }
+}

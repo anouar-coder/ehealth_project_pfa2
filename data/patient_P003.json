@@ -1,0 +1,107 @@
+{
+  "patientId": "P003",
+  "name": "Paul Martin",
+  "pid": {
+    "FN": "Paul Martin",
+    "SSN": "345-67-8901",
+    "AD": "8 Avenue des Sports, Marseille, France",
+    "PN": "+33 6 34 56 78 90",
+    "EM": "paul@test.com",
+    "DB": "03/09/1975",
+    "GE": "Male"
+  },
+  "md": {
+    "CD": {
+      "diagnosis": "Type 2 diabetes",
+      "diagnosisDate": "2018-02-20",
+      "severity": "Moderate",
+      "symptoms": ["frequent urination", "increased thirst", "fatigue"],
+      "latestTest": {
+        "date": "2025-02-28",
+        "type": "HbA1c",
+        "result": "7.2%"
+      }
+    },
+    "PhD": {
+      "medications": [
+        {
+          "name": "Metformin",
+          "dosage": "1000 mg",
+          "frequency": "twice daily",
+          "prescribedDate": "2018-02-20"
+        },
+        {
+          "name": "Atorvastatin",
+          "dosage": "20 mg",
+          "frequency": "daily",
+          "prescribedDate": "2019-05-10"
+        }
+      ]
+    },
+    "MHD": {
+      "conditions": [
+        {
+          "name": "Hypercholesterolemia",
+          "diagnosedDate": "2019-05-10"
+        }
+      ],
+      "surgeries": [],
+      "familyHistory": {
+        "father": "Type 2 diabetes",
+        "mother": "Hypertension"
+      }
+    },
+    "MIoTD": {
+      "heartRate": [
+        { "date": "2025-03-10", "value": 76 },
+        { "date": "2025-03-12", "value": 80 },
+        { "date": "2025-03-14", "value": 73 }
+      ],
+      "bloodPressure": [
+        { "date": "2025-03-10", "systolic": 128, "diastolic": 82 },
+        { "date": "2025-03-14", "systolic": 125, "diastolic": 80 }
+      ],
+      "glucose": [
+        { "date": "2025-03-10", "value": 7.8 },
+        { "date": "2025-03-12", "value": 7.5 },
+        { "date": "2025-03-14", "value": 7.2 }
+      ]
+    },
+    "TD": {
+      "consultationDate": "2025-03-14",
+      "duration": 20,
+      "healthcareProfessional": "Endocrinologist",
+      "symptomsReported": "Blood sugar slightly elevated, feeling well overall",
+      "preliminaryDiagnosis": "Diabetes controlled with medication",
+      "recommendations": "Continue medication, monitor diet, increase physical activity",
+      "followUp": "Follow-up in 6 months"
+    }
+  },
+  "afd": {
+    "ADNonClin": {
+      "insuranceNumber": "573829104628",
+      "nationality": "French",
+      "maritalStatus": "Divorced",
+      "educationLevel": "High school",
+      "employmentStatus": "Truck driver"
+    },
+    "ADClin": {
+      "admissionDate": "2024-11-05",
+      "dischargeDate": "2024-11-07",
+      "hospitalUnit": "Endocrinology",
+      "attendingPhysician": "Dr. Bernard",
+      "hospitalizationStatus": "Emergency"
+    },
+    "FD": {
+      "invoiceNumber": "INV-2024-04567",
+      "dateOfService": "2024-11-07",
+      "totalCost": "1850 €",
+      "serviceDetails": {
+        "hospitalization": { "days": 2, "cost": "1200 €" },
+        "medication": { "cost": "450 €" },
+        "consultation": { "cost": "200 €" }
+      },
+      "insuranceProvider": "CPAM"
+    }
+  }
+}

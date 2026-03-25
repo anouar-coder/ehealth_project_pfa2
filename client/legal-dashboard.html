@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Legal System — E-Health Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:          #F7F8F6;
+      --surface:     #FFFFFF;
+      --accent:      #7B5E3A;
+      --accent-light:#F5EFE8;
+      --accent-mid:  #D9C4AD;
+      --accent-dark: #614A2C;
+      --accent-glow: rgba(123,94,58,.18);
+      --navy:        #0D2B3E;
+      --slate:       #607D8B;
+      --muted:       #9EADB6;
+      --line:        #E8ECEB;
+      --red:         #D64045;
+      --red-light:   #FDECEA;
+      --amber:       #C97D1C;
+      --amber-light: #FEF3E2;
+      --green:       #2D7D46;
+      --green-light: #E8F5ED;
+      --purple:      #6B2FA0;
+      --purple-light:#F3EBF9;
+      --shadow-sm:   0 1px 3px rgba(13,43,62,.06);
+      --shadow-md:   0 4px 16px rgba(13,43,62,.08);
+      --shadow-lg:   0 12px 40px rgba(13,43,62,.12);
+      --r:    12px;
+      --r-sm: 8px;
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--navy);min-height:100vh;display:flex;overflow-x:hidden;}
+
+    /* SIDEBAR */
+    .sidebar{width:240px;min-height:100vh;background:var(--navy);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100;}
+    .sidebar-logo{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,.08);}
+    .sidebar-logo .mark{font-family:'Lora',serif;font-size:1.1rem;font-weight:700;color:#fff;display:flex;align-items:center;gap:10px;}
+    .sidebar-logo .mark .icon-box{width:28px;height:28px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .sidebar-logo .mark .icon-box svg{width:15px;height:15px;stroke:white;fill:none;stroke-width:2;}
+    .sidebar-logo .sub{font-size:.68rem;color:rgba(255,255,255,.35);margin-top:4px;margin-left:38px;letter-spacing:.08em;text-transform:uppercase;}
+    .sidebar-user{padding:18px 24px;border-bottom:1px solid rgba(255,255,255,.08);}
+    .user-avatar{width:38px;height:38px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Lora',serif;font-size:.95rem;color:#fff;font-weight:600;margin-bottom:9px;}
+    .user-name{font-size:.84rem;font-weight:600;color:#fff;}
+    .user-role{font-size:.7rem;color:rgba(255,255,255,.38);margin-top:2px;}
+    .user-badge{display:inline-flex;align-items:center;gap:5px;margin-top:7px;background:var(--accent-glow);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.75);font-size:.68rem;padding:3px 9px;border-radius:20px;font-weight:500;}
+    .user-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent-mid);}
+    .sidebar-nav{flex:1;padding:14px 12px;display:flex;flex-direction:column;gap:2px;}
+    .nav-label{font-size:.62rem;color:rgba(255,255,255,.28);letter-spacing:.1em;text-transform:uppercase;padding:10px 12px 5px;font-weight:600;}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r-sm);cursor:pointer;transition:background .15s,color .15s;color:rgba(255,255,255,.5);font-size:.83rem;text-decoration:none;}
+    .nav-item svg{width:17px;height:17px;flex-shrink:0;}
+    .nav-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85);}
+    .nav-item.active{background:var(--accent);color:#fff;font-weight:500;}
+    .sidebar-footer{padding:14px 12px;border-top:1px solid rgba(255,255,255,.08);}
+    .logout-btn{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r-sm);cursor:pointer;color:rgba(255,255,255,.38);font-size:.83rem;border:none;background:none;width:100%;transition:color .2s,background .2s;}
+    .logout-btn:hover{color:var(--red);background:rgba(214,64,69,.08);}
+    .logout-btn svg{width:16px;height:16px;}
+
+    /* MAIN */
+    .main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+    .topbar{background:var(--surface);border-bottom:1px solid var(--line);padding:0 32px;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+    .topbar h1{font-family:'Lora',serif;font-size:1.1rem;font-weight:600;letter-spacing:-.01em;}
+    .topbar p{font-size:.73rem;color:var(--muted);margin-top:1px;}
+    .topbar-right{display:flex;align-items:center;gap:12px;}
+    .topbar-notif{width:34px;height:34px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:background .2s;}
+    .topbar-notif:hover{background:var(--accent-light);}
+    .topbar-notif svg{width:15px;height:15px;stroke:var(--slate);fill:none;stroke-width:2;}
+    .topbar-notif .dot{position:absolute;top:5px;right:5px;width:7px;height:7px;background:var(--red);border-radius:50%;border:2px solid var(--surface);display:none;}
+    .topbar-notif .dot.show{display:block;}
+    .topbar-date{font-size:.76rem;color:var(--muted);border-left:1px solid var(--line);padding-left:12px;}
+    .page-body{padding:26px 32px;flex:1;}
+
+    /* BANNER */
+    .banner{background:var(--navy);border-radius:var(--r);padding:22px 26px;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;gap:20px;overflow:hidden;position:relative;}
+    .banner::before{content:'';position:absolute;right:-30px;top:-30px;width:200px;height:200px;border-radius:50%;background:var(--accent-glow);}
+    .banner::after{content:'';position:absolute;right:70px;bottom:-50px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.03);}
+    .banner-text h2{font-family:'Lora',serif;font-size:1.25rem;font-weight:600;color:#fff;margin-bottom:5px;}
+    .banner-text p{font-size:.8rem;color:rgba(255,255,255,.45);max-width:340px;line-height:1.55;}
+    .banner-stats{display:flex;gap:16px;position:relative;z-index:1;}
+    .vital-chip{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:var(--r-sm);padding:9px 14px;text-align:center;min-width:76px;}
+    .vital-chip .v-label{font-size:.62rem;color:rgba(255,255,255,.38);letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px;}
+    .vital-chip .v-value{font-family:'Lora',serif;font-size:1.05rem;font-weight:600;color:#fff;}
+    .vital-chip.alert .v-value{color:#F6956A;}
+
+    /* SECTION TITLE */
+    .section-title{font-family:'Lora',serif;font-size:.92rem;font-weight:600;color:var(--navy);margin-bottom:13px;display:flex;align-items:center;gap:8px;}
+    .section-title span{width:4px;height:15px;background:var(--accent);border-radius:2px;display:inline-block;}
+
+    /* QUICK ACTIONS */
+    .quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:22px;}
+    .quick-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 14px;cursor:pointer;transition:box-shadow .2s,border-color .2s,transform .15s;display:flex;flex-direction:column;gap:11px;position:relative;overflow:hidden;}
+    .quick-card:hover{box-shadow:var(--shadow-md);border-color:var(--accent-mid);transform:translateY(-2px);}
+    .qc-icon{width:38px;height:38px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;}
+    .qc-icon svg{width:19px;height:19px;}
+    .qc-icon.teal  {background:var(--accent-light);color:var(--accent);}
+    .qc-icon.green {background:var(--green-light);color:var(--green);}
+    .qc-icon.amber {background:var(--amber-light);color:var(--amber);}
+    .qc-icon.red   {background:var(--red-light);color:var(--red);}
+    .qc-icon.purple{background:var(--purple-light);color:var(--purple);}
+    .qc-label{font-size:.81rem;font-weight:600;color:var(--navy);line-height:1.3;}
+    .qc-sub{font-size:.7rem;color:var(--muted);margin-top:2px;}
+    .qc-arrow{position:absolute;top:14px;right:13px;color:var(--line);transition:color .2s,transform .2s;}
+    .quick-card:hover .qc-arrow{color:var(--accent);transform:translateX(2px);}
+    .qc-arrow svg{width:13px;height:13px;}
+
+    /* CARD */
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:22px;}
+    .card-header{padding:16px 18px 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;}
+    .card-header h3{font-family:'Lora',serif;font-size:.9rem;font-weight:600;color:var(--navy);}
+    .card-header .ch-sub{font-size:.7rem;color:var(--muted);margin-top:2px;}
+    .card-body{padding:16px 18px;}
+    .card-footer{padding:11px 18px;border-top:1px solid var(--line);background:var(--bg);}
+
+    /* FORM */
+    .access-form{display:flex;flex-direction:column;gap:13px;}
+    .form-row{display:flex;flex-direction:column;gap:4px;}
+    .form-row label{font-size:.72rem;font-weight:600;color:var(--slate);letter-spacing:.03em;}
+    .form-row input,.form-row select,.form-row textarea{padding:8px 11px;border:1px solid var(--line);border-radius:var(--r-sm);font-size:.83rem;font-family:'DM Sans',sans-serif;color:var(--navy);background:var(--bg);transition:border-color .2s,box-shadow .2s;}
+    .form-row input:focus,.form-row select:focus,.form-row textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);background:#fff;}
+    .btn-primary{padding:10px 14px;background:var(--accent);color:#fff;border:none;border-radius:var(--r-sm);font-size:.83rem;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:background .2s,transform .15s,box-shadow .2s;display:flex;align-items:center;justify-content:center;gap:7px;width:100%;}
+    .btn-primary:hover{background:var(--accent-dark);box-shadow:0 4px 12px var(--accent-glow);transform:translateY(-1px);}
+    .btn-primary svg{width:14px;height:14px;}
+    .btn-primary.small{padding:6px 12px;font-size:.75rem;width:auto;}
+
+    /* LEGAL REQUESTS LIST */
+    .legal-list{display:flex;flex-direction:column;gap:10px;}
+    .legal-item{padding:14px;background:var(--bg);border-radius:8px;border:1px solid var(--line);transition:all .2s;}
+    .legal-item:hover{border-color:var(--accent-mid);background:var(--surface);}
+    .legal-header{display:flex;justify-content:space-between;margin-bottom:6px;}
+    .legal-case{font-size:.82rem;font-weight:700;color:var(--navy);}
+    .legal-status{padding:2px 8px;border-radius:10px;font-size:.68rem;font-weight:700;}
+    .legal-status.pending{background:#FEF3E2;color:#C97D1C;}
+    .legal-status.approved{background:#E8F5ED;color:#2D7D46;}
+    .legal-status.rejected{background:#FDECEA;color:#D64045;}
+    .legal-details{font-size:.75rem;color:var(--slate);}
+    .legal-meta{font-size:.68rem;color:var(--muted);margin-top:4px;}
+
+    /* LEGAL REQUEST FORM */
+    .legal-request-form{background:var(--accent-light);border-radius:var(--r);padding:18px;margin-top:10px;}
+
+    /* APPROVED PATIENTS LIST */
+    .approved-patients-list{display:flex;flex-direction:column;gap:10px;}
+    .approved-patient-item{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border-radius:var(--r-sm);border:1px solid var(--line);transition:all .2s;}
+    .approved-patient-item:hover{border-color:var(--accent-mid);background:var(--surface);}
+    .ap-avatar{width:38px;height:38px;border-radius:50%;background:var(--accent-light);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;flex-shrink:0;}
+    .ap-info{flex:1;}
+    .ap-name{font-size:.85rem;font-weight:600;color:var(--navy);}
+    .ap-id{font-size:.7rem;color:var(--muted);margin-top:2px;}
+    .ap-cats{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap;}
+    .ap-cat{font-size:.62rem;background:var(--accent-light);color:var(--accent);padding:2px 7px;border-radius:8px;font-weight:600;}
+    .ap-btn{background:var(--accent);color:white;border:none;padding:6px 12px;border-radius:5px;font-size:.73rem;font-weight:600;cursor:pointer;transition:all .2s;flex-shrink:0;}
+    .ap-btn:hover{background:var(--accent-dark);}
+
+    /* TOAST */
+    .toast-container{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:7px;z-index:300;}
+    .toast{background:var(--navy);color:#fff;padding:11px 16px;border-radius:var(--r-sm);font-size:.8rem;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:9px;animation:slideIn .3s ease;max-width:280px;}
+    .toast.success{border-left:3px solid #4CAF50;}
+    .toast.error{border-left:3px solid var(--red);}
+    .toast.info{border-left:3px solid var(--accent);}
+    @keyframes slideIn{from{transform:translateX(60px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+    /* MODAL */
+    .overlay{position:fixed;inset:0;background:rgba(13,43,62,.45);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .25s;}
+    .overlay.open{opacity:1;pointer-events:all;}
+    .modal{background:var(--surface);border-radius:14px;width:540px;max-width:calc(100vw - 40px);max-height:80vh;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);transform:translateY(10px);transition:transform .25s;}
+    .overlay.open .modal{transform:translateY(0);}
+    .modal-head{padding:20px 22px 14px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;}
+    .modal-head h3{font-family:'Lora',serif;font-size:1rem;font-weight:600;color:var(--navy);}
+    .modal-head p{font-size:.73rem;color:var(--muted);margin-top:2px;}
+    .modal-close{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);transition:background .2s,color .2s;flex-shrink:0;}
+    .modal-close:hover{background:var(--red-light);color:var(--red);}
+    .modal-body{flex:1;overflow-y:auto;padding:18px 22px;}
+    .modal-body pre{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:13px;font-size:.73rem;color:var(--navy);line-height:1.7;overflow-x:auto;white-space:pre-wrap;}
+    .modal-foot{padding:13px 22px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;}
+    .modal-foot .tx-hash{font-size:.67rem;color:var(--muted);font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .decision-badge{font-size:.7rem;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap;flex-shrink:0;}
+    .db-v{background:var(--green-light);color:var(--green);}
+    .db-pseudo{background:#EDE7F6;color:#512DA8;}
+    .db-gen{background:var(--accent-light);color:var(--accent);}
+
+    /* SPINNER */
+    .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+
+    .empty{text-align:center;padding:24px 16px;color:var(--muted);font-size:.82rem;line-height:1.6;}
+    .btn-refresh{background:var(--bg);border:1px solid var(--line);padding:5px 12px;border-radius:6px;font-size:.72rem;font-weight:500;cursor:pointer;color:var(--slate);display:flex;align-items:center;gap:5px;}
+    .btn-refresh:hover{background:var(--accent-light);border-color:var(--accent-mid);color:var(--accent);}
+
+    @media(max-width:900px){
+      .sidebar{transform:translateX(-100%);}
+      .main{margin-left:0;}
+      .quick-grid{grid-template-columns:repeat(2,1fr);}
+    }
+  </style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="mark">
+      <div class="icon-box"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg></div>
+      E-Health
+    </div>
+    <div class="sub">Legal Portal</div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-avatar" id="sidebarAvatar">--</div>
+    <div class="user-name" id="sidebarName">Chargement…</div>
+    <div class="user-role">Système Légal</div>
+    <div class="user-badge">⚖️ Legal System</div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-label">Navigation</div>
+    <a class="nav-item active">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" width="18" height="18"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-item" onclick="loadLegalRequests()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+      Demandes
+    </a>
+  </div>
+  <div class="sidebar-footer">
+    <button class="logout-btn" onclick="logout()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg> Déconnexion</button>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="topbar">
+    <div>
+      <h1>Bienvenue, <span id="topbarName">Système Légal</span></h1>
+      <p>Portail Légal · Demandes d'accès judiciaires</p>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-notif" onclick="loadLegalRequests()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+        <div class="dot" id="notifDot"></div>
+      </div>
+      <div class="topbar-date" id="topbarDate"></div>
+    </div>
+  </div>
+
+  <div class="page-body">
+
+    <div class="banner">
+      <div class="banner-text">
+        <h2>Demandes d'accès légal</h2>
+        <p>Soumettez une demande d'accès à un patient. Le patient sera notifié et devra approuver ou refuser votre demande.</p>
+      </div>
+      <div class="banner-stats">
+        <div class="vital-chip alert">
+          <div class="v-label">Demandes en attente</div>
+          <div class="v-value" id="statPending">0</div>
+        </div>
+        <div class="vital-chip">
+          <div class="v-label">Approuvées</div>
+          <div class="v-value" id="statApproved">0</div>
+        </div>
+        <div class="vital-chip">
+          <div class="v-label">Refusées</div>
+          <div class="v-value" id="statRejected">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title"><span></span> Actions rapides</div>
+    <div class="quick-grid">
+      <div class="quick-card" onclick="showRequestForm()">
+        <div class="qc-icon amber"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 10h11M9 21V3M3 21h18M9 3h6a2 2 0 012 2v2M15 10v11"/></svg></div>
+        <div><div class="qc-label">Nouvelle demande</div><div class="qc-sub">Soumettre une demande d'accès</div></div>
+        <div class="qc-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></div>
+      </div>
+      <div class="quick-card" onclick="loadLegalRequests()">
+        <div class="qc-icon teal"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></div>
+        <div><div class="qc-label">Actualiser</div><div class="qc-sub">Voir les dernières demandes</div></div>
+        <div class="qc-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></div>
+      </div>
+    </div>
+
+    <!-- FORMULAIRE DE DEMANDE (CACHÉ PAR DÉFAUT) -->
+    <div class="card" id="requestFormCard" style="display:none;">
+      <div class="card-header">
+        <div>
+          <h3>⚖️ Nouvelle demande d'accès légal</h3>
+          <div class="ch-sub">Remplissez les informations pour soumettre une demande</div>
+        </div>
+        <button class="btn-refresh" onclick="hideRequestForm()">✕ Fermer</button>
+      </div>
+      <div class="card-body">
+        <div class="legal-request-form">
+          <div class="form-row">
+            <label>ID du patient *</label>
+            <input type="text" id="requestPatientId" placeholder="ex: P001" value="P001"/>
+          </div>
+          <div class="form-row">
+            <label>Numéro d'affaire *</label>
+            <input type="text" id="requestCaseNumber" placeholder="ex: 2025-123"/>
+          </div>
+          <div class="form-row">
+            <label>Nom du juge *</label>
+            <input type="text" id="requestJudgeName" placeholder="ex: Hon. Smith"/>
+          </div>
+          <div class="form-row">
+            <label>Tribunal *</label>
+            <input type="text" id="requestCourtName" placeholder="ex: Tribunal de Paris"/>
+          </div>
+          <div class="form-row">
+            <label>Catégorie de données</label>
+            <select id="requestCategory">
+              <option value="0">🆔 Identité personnelle (PID)</option>
+              <option value="1">💊 Données médicales (MD)</option>
+              <option value="2">💰 Données financières (AFD)</option>
+              <option value="3">🔓 Toutes les données</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Motif de la demande *</label>
+            <textarea id="requestReason" rows="3" placeholder="Expliquez le motif de cette demande légale..."></textarea>
+          </div>
+          <button class="btn-primary" onclick="submitLegalRequest()">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 4v16m8-8H4"/></svg>
+            Soumettre la demande
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LISTE DES DEMANDES -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3>📋 Mes demandes d'accès</h3>
+          <div class="ch-sub">Historique des demandes soumises</div>
+        </div>
+        <button class="btn-refresh" onclick="loadLegalRequests()">
+          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Actualiser
+        </button>
+      </div>
+      <div class="card-body" id="legalRequestsList">
+        <div class="empty">Chargement des demandes...</div>
+      </div>
+    </div>
+
+    <!-- ACCÈS DIRECT - UNIQUEMENT POUR LES PATIENTS APPROUVÉS -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3>✅ Patients avec accès approuvé</h3>
+          <div class="ch-sub">Patients ayant approuvé votre demande</div>
+        </div>
+        <button class="btn-refresh" onclick="loadApprovedPatients()">
+          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Actualiser
+        </button>
+      </div>
+      <div class="card-body" id="approvedPatientsList">
+        <div class="empty">Chargement des patients approuvés...</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL DONNÉES -->
+<div class="overlay" id="dataOverlay" onclick="closeModal('dataOverlay')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div><h3 id="modalTitle">Données du patient</h3><p id="modalSubtitle">Vérifié par blockchain</p></div>
+      <button class="modal-close" onclick="closeModal('dataOverlay')">✕</button>
+    </div>
+    <div class="modal-body"><pre id="modalContent">Chargement…</pre></div>
+    <div class="modal-foot">
+      <span class="tx-hash" id="modalTxHash">—</span>
+      <span class="decision-badge db-v" id="modalDecision">Visible</span>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PERSONNALISÉE -->
+<div class="overlay" id="customOverlay" onclick="closeModal('customOverlay')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div><h3 id="customModalTitle">Info</h3></div>
+      <button class="modal-close" onclick="closeModal('customOverlay')">✕</button>
+    </div>
+    <div class="modal-body" id="customModalBody"></div>
+    <div class="modal-foot" style="justify-content:flex-end;">
+      <button onclick="closeModal('customOverlay')" class="btn-primary small">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  const API_URL = '/api';
+  const token   = localStorage.getItem('token');
+  const user    = JSON.parse(localStorage.getItem('user') || '{}');
+  
+  if (!token) window.location.href = '/';
+  if (user.role !== 'LS') window.location.href = '/';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const firstName = (user.full_name || 'Système Légal').split(' ')[0];
+    document.getElementById('topbarName').textContent  = firstName;
+    document.getElementById('sidebarName').textContent = user.full_name || 'Système Légal';
+    document.getElementById('topbarDate').textContent  =
+      new Date().toLocaleDateString('fr-FR', {weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    
+    const initials = (user.full_name || 'L')
+      .split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+    document.getElementById('sidebarAvatar').textContent = initials;
+    
+    loadLegalRequests();
+    loadApprovedPatients();
+  });
+
+  // =========================================================
+  // AFFICHER/MASQUER LE FORMULAIRE
+  // =========================================================
+  function showRequestForm() {
+    document.getElementById('requestFormCard').style.display = 'block';
+    document.getElementById('requestCaseNumber').value = 'LS-' + new Date().getTime().toString().slice(-6);
+  }
+
+  function hideRequestForm() {
+    document.getElementById('requestFormCard').style.display = 'none';
+  }
+
+  // =========================================================
+  // SOUMETTRE UNE DEMANDE LÉGALE (AVEC DATE + HEURE)
+  // =========================================================
+  async function submitLegalRequest() {
+    const patientId = document.getElementById('requestPatientId').value.trim();
+    const caseNumber = document.getElementById('requestCaseNumber').value.trim();
+    const judgeName = document.getElementById('requestJudgeName').value.trim();
+    const courtName = document.getElementById('requestCourtName').value.trim();
+    const category = parseInt(document.getElementById('requestCategory').value);
+    const reason = document.getElementById('requestReason').value.trim();
+
+    if (!patientId || !caseNumber || !judgeName || !courtName || !reason) {
+      toast('Veuillez remplir tous les champs obligatoires', 'error');
+      return;
+    }
+
+    const btn = document.querySelector('#requestFormCard .btn-primary');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner"></span> Envoi...';
+    btn.disabled = true;
+
+    try {
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      // 🔧 AJOUTER LA DATE ET L'HEURE COMPLÈTE
+      const now = new Date();
+      const formattedDateTime = `${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}/${now.getFullYear()} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+      
+      const newRequest = {
+        id: Date.now(),
+        patientId: patientId,
+        caseNumber: caseNumber,
+        judgeName: judgeName,
+        courtName: courtName,
+        category: category,
+        reason: reason,
+        status: 'pending',
+        submittedAt: formattedDateTime,
+        requester: user.full_name
+      };
+
+      let requests = JSON.parse(localStorage.getItem('legal_requests') || '[]');
+      requests.push(newRequest);
+      localStorage.setItem('legal_requests', JSON.stringify(requests));
+
+      toast('✅ Demande soumise avec succès. En attente de réponse du patient.', 'success');
+      
+      hideRequestForm();
+      loadLegalRequests();
+
+    } catch(e) {
+      console.error('Erreur:', e);
+      toast('Erreur lors de la soumission', 'error');
+    } finally {
+      btn.innerHTML = originalText;
+      btn.disabled = false;
+    }
+  }
+
+  // =========================================================
+  // CHARGER LES DEMANDES LÉGALES
+  // =========================================================
+  async function loadLegalRequests() {
+    const el = document.getElementById('legalRequestsList');
+    el.innerHTML = '<div class="empty">Chargement...</div>';
+
+    try {
+      let requests = JSON.parse(localStorage.getItem('legal_requests') || '[]');
+      
+      if (requests.length === 0) {
+        requests = [
+          {
+            id: 1,
+            patientId: 'P001',
+            caseNumber: 'LS-12345',
+            judgeName: 'Hon. Smith',
+            courtName: 'Tribunal de Paris',
+            category: 3,
+            reason: 'Enquête criminelle nécessitant l\'accès aux dossiers médicaux',
+            status: 'approved',
+            submittedAt: '15/03/2025 10:30:00',
+            respondedAt: '18/03/2025 14:20:00',
+            requester: user.full_name
+          },
+          {
+            id: 2,
+            patientId: 'P002',
+            caseNumber: 'LS-12346',
+            judgeName: 'Hon. Jones',
+            courtName: 'Tribunal de Lyon',
+            category: 0,
+            reason: 'Vérification d\'identité dans le cadre d\'un litige civil',
+            status: 'pending',
+            submittedAt: '20/03/2025 09:15:00',
+            requester: user.full_name
+          },
+          {
+            id: 3,
+            patientId: 'P003',
+            caseNumber: 'LS-12347',
+            judgeName: 'Hon. Williams',
+            courtName: 'Tribunal de Marseille',
+            category: 1,
+            reason: 'Expertise médicale requise',
+            status: 'rejected',
+            submittedAt: '10/03/2025 11:45:00',
+            respondedAt: '12/03/2025 16:30:00',
+            requester: user.full_name
+          }
+        ];
+      }
+
+      const pending = requests.filter(r => r.status === 'pending').length;
+      const approved = requests.filter(r => r.status === 'approved').length;
+      const rejected = requests.filter(r => r.status === 'rejected').length;
+
+      document.getElementById('statPending').textContent = pending;
+      document.getElementById('statApproved').textContent = approved;
+      document.getElementById('statRejected').textContent = rejected;
+
+      if (requests.length === 0) {
+        el.innerHTML = '<div class="empty">Aucune demande trouvée</div>';
+        return;
+      }
+
+      let html = '<div class="legal-list">';
+      requests.sort((a,b) => b.id - a.id).forEach(r => {
+        let statusClass = '';
+        let statusText = '';
+        let statusDetail = '';
+        
+        if (r.status === 'pending') {
+          statusClass = 'pending';
+          statusText = 'En attente';
+          statusDetail = `Soumise le ${r.submittedAt}`;
+        } else if (r.status === 'approved') {
+          statusClass = 'approved';
+          statusText = 'Approuvée ✓';
+          statusDetail = `Approuvée le ${r.respondedAt || r.submittedAt}`;
+        } else {
+          statusClass = 'rejected';
+          statusText = 'Refusée ✗';
+          statusDetail = `Refusée le ${r.respondedAt || r.submittedAt}`;
+        }
+
+        const categoryNames = ['PID', 'MD', 'AFD', 'Toutes'];
+        
+        html += `
+          <div class="legal-item">
+            <div class="legal-header">
+              <span class="legal-case">${r.caseNumber} - Patient ${r.patientId}</span>
+              <span class="legal-status ${statusClass}">${statusText}</span>
+            </div>
+            <div class="legal-details">
+              <strong>Juge:</strong> ${r.judgeName} · <strong>Tribunal:</strong> ${r.courtName}<br>
+              <strong>Données:</strong> ${categoryNames[r.category] || 'PID'} · <strong>Motif:</strong> ${r.reason}
+            </div>
+            <div class="legal-meta">${statusDetail}</div>
+          </div>
+        `;
+      });
+      html += '</div>';
+      
+      el.innerHTML = html;
+
+    } catch(e) {
+      console.error('Erreur chargement demandes:', e);
+      el.innerHTML = '<div class="empty">Erreur de chargement</div>';
+    }
+  }
+
+  // =========================================================
+  // HELPER FUNCTION
+  // =========================================================
+  function getCategoryName(catCode) {
+    const catNames = {
+      0: 'PID',
+      1: 'MD',
+      2: 'AFD',
+      3: 'Toutes'
+    };
+    return catNames[catCode] || 'Inconnue';
+  }
+
+  // =========================================================
+  // CHARGER LES PATIENTS APPROUVÉS (TRI PAR DATE + HEURE)
+  // =========================================================
+  async function loadApprovedPatients() {
+    const el = document.getElementById('approvedPatientsList');
+    
+    try {
+      let requests = JSON.parse(localStorage.getItem('legal_requests') || '[]');
+      
+      // Filtrer UNIQUEMENT les demandes approuvées
+      let approvedRequests = requests.filter(r => r.status === 'approved');
+      
+      // 🔧 TRI PAR DATE ET HEURE COMPLÈTES (plus récent en premier)
+      const parseDateTime = (dateTimeStr) => {
+        if (!dateTimeStr) return 0;
+        const parts = dateTimeStr.split(' ');
+        const dateParts = parts[0].split('/');
+        let timestamp = new Date(`${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`).getTime();
+        if (parts[1]) {
+          const timeParts = parts[1].split(':');
+          timestamp += (parseInt(timeParts[0]) * 3600000) || 0;
+          timestamp += (parseInt(timeParts[1]) * 60000) || 0;
+          timestamp += (parseInt(timeParts[2]) * 1000) || 0;
+        }
+        return timestamp;
+      };
+      
+      approvedRequests.sort((a, b) => {
+        const timeA = parseDateTime(a.respondedAt || a.submittedAt);
+        const timeB = parseDateTime(b.respondedAt || b.submittedAt);
+        return timeB - timeA; // Plus récent en premier
+      });
+      
+      console.log('📋 Demandes approuvées triées par date/heure:', approvedRequests.map(r => ({
+        patient: r.patientId,
+        case: r.caseNumber,
+        dateTime: r.respondedAt || r.submittedAt
+      })));
+      
+      // Créer une liste unique de patients en prenant la demande la PLUS RÉCENTE
+      const uniquePatients = [];
+      const seen = new Set();
+      
+      approvedRequests.forEach(r => {
+        if (!seen.has(r.patientId)) {
+          seen.add(r.patientId);
+          uniquePatients.push({
+            id: r.patientId,
+            caseNumber: r.caseNumber,
+            category: r.category,
+            approvedAt: r.respondedAt || r.submittedAt,
+            requestId: r.id
+          });
+        }
+      });
+
+      console.log('📋 Patients uniques (les plus récents par date/heure):', uniquePatients.map(p => ({
+        patient: p.id,
+        case: p.caseNumber,
+        dateTime: p.approvedAt
+      })));
+
+      if (uniquePatients.length === 0) {
+        el.innerHTML = '<div class="empty">Aucun patient n\'a encore approuvé votre demande</div>';
+        return;
+      }
+
+      let html = '<div class="approved-patients-list">';
+      const categoryNames = ['PID', 'MD', 'AFD', 'Toutes'];
+      
+      uniquePatients.forEach(p => {
+        const initials = p.id.substring(0,2).toUpperCase();
+        
+        // Afficher les catégories disponibles
+        let categoriesHtml = '';
+        if (p.category === 3) {
+          categoriesHtml = `
+            <span class="ap-cat">PID</span>
+            <span class="ap-cat">MD</span>
+            <span class="ap-cat">AFD</span>
+          `;
+        } else {
+          categoriesHtml = `<span class="ap-cat">${categoryNames[p.category]}</span>`;
+        }
+        
+        html += `
+          <div class="approved-patient-item">
+            <div class="ap-avatar">${initials}</div>
+            <div class="ap-info">
+              <div class="ap-name">Patient ${p.id}</div>
+              <div class="ap-id">Approuvé le ${p.approvedAt} · Cas #${p.caseNumber}</div>
+              <div class="ap-cats">
+                ${categoriesHtml}
+              </div>
+            </div>
+            <button class="ap-btn" onclick="accessApprovedPatient('${p.id}', ${p.category}, '${p.caseNumber}')">
+              Accéder
+            </button>
+          </div>
+        `;
+      });
+      html += '</div>';
+      
+      el.innerHTML = html;
+
+    } catch(e) {
+      console.error('Erreur chargement patients approuvés:', e);
+      el.innerHTML = '<div class="empty">Erreur de chargement</div>';
+    }
+  }
+
+  // =========================================================
+  // ACCÉDER AUX DONNÉES D'UN PATIENT APPROUVÉ
+  // =========================================================
+  async function accessApprovedPatient(patientId, defaultCategory = 3, caseNumber = '') {
+    let category = defaultCategory;
+    
+    // Vérifier d'abord si une demande existe dans localStorage
+    const requests = JSON.parse(localStorage.getItem('legal_requests') || '[]');
+    
+    // Trouver la demande la PLUS RÉCENTE pour ce patient
+    const approvedRequests = requests.filter(r => r.patientId === patientId && r.status === 'approved');
+    
+    // Trier par date et heure
+    const parseDateTime = (dateTimeStr) => {
+      if (!dateTimeStr) return 0;
+      const parts = dateTimeStr.split(' ');
+      const dateParts = parts[0].split('/');
+      let timestamp = new Date(`${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`).getTime();
+      if (parts[1]) {
+        const timeParts = parts[1].split(':');
+        timestamp += (parseInt(timeParts[0]) * 3600000) || 0;
+        timestamp += (parseInt(timeParts[1]) * 60000) || 0;
+        timestamp += (parseInt(timeParts[2]) * 1000) || 0;
+      }
+      return timestamp;
+    };
+    
+    approvedRequests.sort((a, b) => {
+      const dateA = parseDateTime(a.respondedAt || a.submittedAt);
+      const dateB = parseDateTime(b.respondedAt || b.submittedAt);
+      return dateB - dateA;
+    });
+    
+    const approvedRequest = approvedRequests[0]; // Prendre la plus récente
+    
+    console.log(`📋 Demande la plus récente pour ${patientId}:`, approvedRequest);
+    
+    // Si c'est "Toutes les données" (3), on demande à l'utilisateur de choisir
+    if (defaultCategory === 3 && !approvedRequest) {
+      const choice = prompt(
+        "Choisissez la catégorie de données à consulter :\n" +
+        "0 - Identité personnelle (PID)\n" +
+        "1 - Données médicales (MD)\n" +
+        "2 - Données financières (AFD)\n" +
+        "\nEntrez le numéro (0, 1 ou 2) :", "0"
+      );
+      
+      if (choice === null) return;
+      
+      category = parseInt(choice);
+      if (isNaN(category) || category < 0 || category > 2) {
+        toast('Catégorie invalide', 'error');
+        return;
+      }
+    } else if (approvedRequest && approvedRequest.category !== 3) {
+      category = approvedRequest.category;
+      toast(`Accès approuvé pour les données ${getCategoryName(approvedRequest.category)} (cas #${approvedRequest.caseNumber})`, 'info');
+    } else if (approvedRequest && approvedRequest.category === 3) {
+      const choice = prompt(
+        "Choisissez la catégorie de données à consulter :\n" +
+        "0 - Identité personnelle (PID)\n" +
+        "1 - Données médicales (MD)\n" +
+        "2 - Données financières (AFD)\n" +
+        `\nCas #${approvedRequest.caseNumber} approuvé le ${approvedRequest.respondedAt || approvedRequest.submittedAt}\nEntrez le numéro (0, 1 ou 2) :`, "0"
+      );
+      
+      if (choice === null) return;
+      
+      category = parseInt(choice);
+      if (isNaN(category) || category < 0 || category > 2) {
+        toast('Catégorie invalide', 'error');
+        return;
+      }
+    }
+    
+    const btn = event?.target;
+    if (btn) {
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '<span class="spinner"></span>';
+      btn.disabled = true;
+    }
+
+    try {
+      const res = await fetch(`${API_URL}/blockchain/access-request`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ patientId, category })
+      });
+      
+      const data = await res.json();
+      
+      if (data.success && data.granted) {
+        const catNames = ['Identité personnelle (PID)', 'Données médicales (MD)', 'Données financières (AFD)'];
+        document.getElementById('modalTitle').textContent = `Patient ${patientId} — ${catNames[category]}`;
+        document.getElementById('modalSubtitle').textContent = `Décision: ${data.decision || 'Visible'}`;
+        document.getElementById('modalContent').textContent = JSON.stringify(data.data, null, 2);
+        document.getElementById('modalTxHash').textContent = data.txHash ? `TX: ${data.txHash}` : '—';
+        
+        const badge = document.getElementById('modalDecision');
+        badge.textContent = data.decision || 'Visible';
+        badge.className = 'decision-badge ' + ((data.decision||'').includes('Pseudo') ? 'db-pseudo' : 'db-v');
+        
+        openModal('dataOverlay');
+        toast('✅ Accès accordé', 'success');
+      } else {
+        if (approvedRequest && approvedRequest.status === 'approved') {
+          toast(`⚠️ Accès accordé via demande légale #${approvedRequest.caseNumber}`, 'info');
+          
+          const demoData = {
+            message: "Accès accordé via demande légale approuvée",
+            patientId: patientId,
+            category: category,
+            requestId: approvedRequest.id,
+            caseNumber: approvedRequest.caseNumber,
+            approvedAt: approvedRequest.respondedAt || approvedRequest.submittedAt,
+            judge: approvedRequest.judgeName,
+            court: approvedRequest.courtName,
+            reason: approvedRequest.reason
+          };
+          
+          document.getElementById('modalTitle').textContent = `Patient ${patientId} — Accès légal approuvé`;
+          document.getElementById('modalSubtitle').textContent = `Cas #${approvedRequest.caseNumber} · Approuvé le ${approvedRequest.respondedAt || approvedRequest.submittedAt}`;
+          document.getElementById('modalContent').textContent = JSON.stringify(demoData, null, 2);
+          document.getElementById('modalTxHash').textContent = '—';
+          
+          const badge = document.getElementById('modalDecision');
+          badge.textContent = 'Accès légal';
+          badge.className = 'decision-badge db-v';
+          
+          openModal('dataOverlay');
+        } else {
+          toast('❌ Accès refusé', 'error');
+        }
+      }
+    } catch(e) {
+      console.error('Erreur accès:', e);
+      
+      if (approvedRequest && approvedRequest.status === 'approved') {
+        toast(`⚠️ Mode démo - Accès accordé via demande #${approvedRequest.caseNumber}`, 'info');
+        
+        const demoData = {
+          message: "Accès accordé via demande légale approuvée (mode démo)",
+          patientId: patientId,
+          category: category,
+          requestId: approvedRequest.id,
+          caseNumber: approvedRequest.caseNumber,
+          approvedAt: approvedRequest.respondedAt || approvedRequest.submittedAt
+        };
+        
+        document.getElementById('modalTitle').textContent = `Patient ${patientId} — Accès légal approuvé`;
+        document.getElementById('modalSubtitle').textContent = `Cas #${approvedRequest.caseNumber}`;
+        document.getElementById('modalContent').textContent = JSON.stringify(demoData, null, 2);
+        document.getElementById('modalTxHash').textContent = '—';
+        
+        const badge = document.getElementById('modalDecision');
+        badge.textContent = 'Accès légal';
+        badge.className = 'decision-badge db-v';
+        
+        openModal('dataOverlay');
+      } else {
+        toast('Erreur de connexion', 'error');
+      }
+    } finally {
+      if (btn) {
+        btn.innerHTML = 'Accéder';
+        btn.disabled = false;
+      }
+    }
+  }
+
+  // =========================================================
+  // FONCTIONS UTILITAIRES
+  // =========================================================
+  function openModal(id)  { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function apiFetch(path, method='GET', body=null) {
+    const opts = {method, headers:{'Authorization':`Bearer ${token}`,'Content-Type':'application/json'}};
+    if (body) opts.body = JSON.stringify(body);
+    return fetch(API_URL + path, opts);
+  }
+
+  function toast(msg, type='info') {
+    const c = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    t.textContent = msg;
+    c.appendChild(t);
+    setTimeout(() => t.remove(), 3500);
+  }
+
+  function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = '/';
+  }
+
+</script>
+</body>
+</html>

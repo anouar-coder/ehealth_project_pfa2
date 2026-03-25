@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Family Portal — E-Health Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:#F7F8F6; --surface:#FFFFFF;
+      --accent:#A0184A; --accent-light:#FCEDF3;
+      --accent-mid:#EEA8C3; --accent-dark:#80133B;
+      --accent-glow:rgba(160,24,74,.18);
+      --navy:#0D2B3E; --slate:#607D8B; --muted:#9EADB6; --line:#E8ECEB;
+      --red:#D64045; --red-light:#FDECEA;
+      --amber:#C97D1C; --amber-light:#FEF3E2;
+      --green:#2D7D46; --green-light:#E8F5ED;
+      --purple:#6B2FA0; --purple-light:#F3EBF9;
+      --shadow-sm:0 1px 3px rgba(13,43,62,.06);
+      --shadow-md:0 4px 16px rgba(13,43,62,.08);
+      --shadow-lg:0 12px 40px rgba(13,43,62,.12);
+      --r:12px; --r-sm:8px;
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--navy);min-height:100vh;display:flex;overflow-x:hidden;}
+
+    /* SIDEBAR */
+    .sidebar{width:240px;min-height:100vh;background:var(--navy);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100;}
+    .sidebar-logo{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,.08);}
+    .sidebar-logo .mark{font-family:'Lora',serif;font-size:1.1rem;font-weight:700;color:#fff;display:flex;align-items:center;gap:10px;}
+    .sidebar-logo .mark .icon-box{width:28px;height:28px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;}
+    .sidebar-logo .mark .icon-box svg{width:15px;height:15px;stroke:white;fill:none;stroke-width:2;}
+    .sidebar-logo .sub{font-size:.68rem;color:rgba(255,255,255,.35);margin-top:4px;margin-left:38px;letter-spacing:.08em;text-transform:uppercase;}
+    .sidebar-user{padding:18px 24px;border-bottom:1px solid rgba(255,255,255,.08);}
+    .user-avatar{width:38px;height:38px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Lora',serif;font-size:.95rem;color:#fff;font-weight:600;margin-bottom:9px;}
+    .user-name{font-size:.84rem;font-weight:600;color:#fff;}
+    .user-role{font-size:.7rem;color:rgba(255,255,255,.38);margin-top:2px;}
+    .user-badge{display:inline-flex;align-items:center;gap:5px;margin-top:7px;background:var(--accent-glow);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.75);font-size:.68rem;padding:3px 9px;border-radius:20px;font-weight:500;}
+    .user-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent-mid);}
+    .sidebar-nav{flex:1;padding:14px 12px;display:flex;flex-direction:column;gap:2px;}
+    .nav-label{font-size:.62rem;color:rgba(255,255,255,.28);letter-spacing:.1em;text-transform:uppercase;padding:10px 12px 5px;font-weight:600;}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r-sm);cursor:pointer;transition:background .15s,color .15s;color:rgba(255,255,255,.5);font-size:.83rem;text-decoration:none;}
+    .nav-item svg{width:17px;height:17px;flex-shrink:0;}
+    .nav-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85);}
+    .nav-item.active{background:var(--accent);color:#fff;font-weight:500;}
+    .sidebar-footer{padding:14px 12px;border-top:1px solid rgba(255,255,255,.08);}
+    .logout-btn{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r-sm);cursor:pointer;color:rgba(255,255,255,.38);font-size:.83rem;border:none;background:none;width:100%;transition:color .2s,background .2s;}
+    .logout-btn:hover{color:var(--red);background:rgba(214,64,69,.08);}
+    .logout-btn svg{width:16px;height:16px;}
+
+    /* MAIN */
+    .main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+    .topbar{background:var(--surface);border-bottom:1px solid var(--line);padding:0 32px;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+    .topbar h1{font-family:'Lora',serif;font-size:1.1rem;font-weight:600;letter-spacing:-.01em;}
+    .topbar p{font-size:.73rem;color:var(--muted);margin-top:1px;}
+    .topbar-right{display:flex;align-items:center;gap:12px;}
+    .topbar-notif{width:34px;height:34px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s;}
+    .topbar-notif:hover{background:var(--accent-light);}
+    .topbar-notif svg{width:15px;height:15px;stroke:var(--slate);fill:none;stroke-width:2;}
+    .topbar-date{font-size:.76rem;color:var(--muted);border-left:1px solid var(--line);padding-left:12px;}
+    .page-body{padding:26px 32px;flex:1;}
+
+    /* BANNER */
+    .banner{background:linear-gradient(135deg,var(--navy) 0%,#1a3a4e 100%);border-radius:var(--r);padding:24px 28px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:20px;overflow:hidden;position:relative;color:white;}
+    .banner::before{content:'';position:absolute;right:-20px;top:-20px;width:180px;height:180px;border-radius:50%;background:var(--accent-glow);}
+    .banner::after{content:'👪';position:absolute;right:40px;bottom:-10px;font-size:80px;opacity:0.1;}
+    .banner-text h2{font-family:'Lora',serif;font-size:1.4rem;font-weight:600;color:#fff;margin-bottom:6px;}
+    .banner-text p{font-size:.85rem;color:rgba(255,255,255,.7);max-width:420px;line-height:1.55;}
+    .banner-chips{display:flex;gap:12px;position:relative;z-index:1;}
+    .bchip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:10px 16px;text-align:center;}
+    .bchip .bv{font-family:'Lora',serif;font-size:1.3rem;font-weight:700;color:#fff;}
+    .bchip .bl{font-size:.65rem;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.05em;margin-top:2px;}
+
+    /* ACCESS CARD */
+    .access-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;margin-bottom:22px;box-shadow:var(--shadow-sm);}
+    .access-card-title{font-family:'Lora',serif;font-size:1rem;font-weight:600;color:var(--navy);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+    .access-card-title svg{color:var(--accent);}
+    .aform{display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;}
+    .frow{display:flex;flex-direction:column;gap:5px;}
+    .frow label{font-size:.72rem;font-weight:600;color:var(--slate);letter-spacing:.03em;}
+    .frow input,.frow select{padding:11px 13px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:.88rem;font-family:'DM Sans',sans-serif;color:var(--navy);background:var(--bg);transition:all .2s;}
+    .frow input:focus,.frow select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);background:#fff;}
+    .btn-access{padding:11px 22px;background:var(--accent);color:#fff;border:none;border-radius:var(--r-sm);font-size:.88rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .2s;height:45px;white-space:nowrap;}
+    .btn-access:hover{background:var(--accent-dark);transform:translateY(-1px);box-shadow:0 4px 12px var(--accent-glow);}
+    .btn-access:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+    .access-note{margin-top:14px;padding:11px 15px;background:var(--accent-light);border-radius:var(--r-sm);border-left:3px solid var(--accent);font-size:.8rem;color:var(--slate);display:flex;align-items:flex-start;gap:8px;line-height:1.5;}
+    .access-note strong{color:var(--accent-dark);}
+
+    /* SECTION */
+    .section-title{font-family:'Lora',serif;font-size:.95rem;font-weight:600;color:var(--navy);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+    .section-title span{width:4px;height:16px;background:var(--accent);border-radius:2px;display:inline-block;}
+
+    /* CARD */
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;}
+    .card-header{padding:15px 18px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;}
+    .card-header h3{font-family:'Lora',serif;font-size:.92rem;font-weight:600;color:var(--navy);}
+    .ch-sub{font-size:.72rem;color:var(--muted);margin-top:2px;}
+    .card-body{padding:16px 18px;}
+    .card-footer{padding:11px 18px;border-top:1px solid var(--line);background:var(--bg);}
+
+    /* PATIENT ITEMS */
+    .patient-item{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border-radius:var(--r-sm);border:1px solid var(--line);margin-bottom:8px;transition:all .2s;}
+    .patient-item:hover{border-color:var(--accent-mid);background:var(--surface);}
+    .patient-item:last-child{margin-bottom:0;}
+    .p-avatar{width:38px;height:38px;border-radius:50%;background:var(--accent-light);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;flex-shrink:0;}
+    .p-info{flex:1;min-width:0;}
+    .p-name{font-size:.85rem;font-weight:600;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .p-id{font-size:.7rem;color:var(--muted);margin-top:2px;}
+    .p-cats{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap;}
+    .p-cat{font-size:.62rem;background:var(--accent-light);color:var(--accent);padding:2px 7px;border-radius:8px;font-weight:600;}
+    .p-btn{background:var(--accent);color:white;border:none;padding:6px 12px;border-radius:5px;font-size:.73rem;font-weight:600;cursor:pointer;transition:all .2s;flex-shrink:0;}
+    .p-btn:hover{background:var(--accent-dark);}
+
+    /* RECENT LOGS - Supprimé */
+
+    /* MODALS */
+    .overlay{position:fixed;inset:0;background:rgba(13,43,62,.45);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .25s;}
+    .overlay.open{opacity:1;pointer-events:all;}
+    .modal{background:var(--surface);border-radius:14px;width:560px;max-width:calc(100vw - 40px);max-height:82vh;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);transform:translateY(10px);transition:transform .25s;}
+    .overlay.open .modal{transform:translateY(0);}
+    .modal-head{padding:18px 22px 13px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;}
+    .modal-head h3{font-family:'Lora',serif;font-size:1rem;font-weight:600;color:var(--navy);}
+    .modal-head p{font-size:.73rem;color:var(--muted);margin-top:2px;}
+    .modal-close{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);transition:all .2s;flex-shrink:0;}
+    .modal-close:hover{background:var(--red-light);color:var(--red);}
+    .modal-body{flex:1;overflow-y:auto;padding:18px 22px;}
+    .modal-body pre{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:13px;font-size:.73rem;line-height:1.7;overflow-x:auto;white-space:pre-wrap;color:var(--navy);}
+    .modal-foot{padding:12px 22px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;}
+    .tx-hash{font-size:.67rem;color:var(--muted);font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .db-badge{font-size:.7rem;font-weight:600;padding:3px 10px;border-radius:20px;}
+    .db-ok{background:var(--green-light);color:var(--green);}
+    .db-ko{background:var(--red-light);color:var(--red);}
+    .db-pseudo{background:#EDE7F6;color:#512DA8;}
+
+    /* TOAST */
+    .toast-container{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:7px;z-index:300;}
+    .toast{background:var(--navy);color:#fff;padding:11px 16px;border-radius:var(--r-sm);font-size:.8rem;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:9px;animation:slideIn .3s ease;max-width:290px;}
+    .toast.success{border-left:3px solid #4CAF50;}
+    .toast.error{border-left:3px solid var(--red);}
+    .toast.info{border-left:3px solid var(--accent);}
+    @keyframes slideIn{from{transform:translateX(60px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+    .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:inline-block;}
+    .loader{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:20px auto;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+
+    .empty{text-align:center;padding:24px 16px;color:var(--muted);font-size:.82rem;line-height:1.6;}
+    .btn-refresh{background:var(--bg);border:1px solid var(--line);padding:5px 12px;border-radius:6px;font-size:.72rem;font-weight:500;cursor:pointer;color:var(--slate);display:flex;align-items:center;gap:5px;}
+    .btn-refresh:hover{background:var(--accent-light);border-color:var(--accent-mid);color:var(--accent);}
+
+    @media(max-width:1000px){
+      .aform{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="mark">
+      <div class="icon-box">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+      </div>
+      E-Health
+    </div>
+    <div class="sub">Family Portal</div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-avatar" id="sidebarAvatar">--</div>
+    <div class="user-name" id="sidebarName">Chargement…</div>
+    <div class="user-role">Membre de la famille</div>
+    <div class="user-badge">👪 Family Member</div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-label">Navigation</div>
+    <a class="nav-item active">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    
+  </div>
+  <div class="sidebar-footer">
+    <button class="logout-btn" onclick="logout()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Déconnexion
+    </button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div>
+      <h1>Bonjour, <span id="topbarName">Famille</span> 👋</h1>
+      <p>Portail Famille · Accès aux données de vos proches</p>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-notif" title="Actualiser" onclick="loadMyPatients()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+      </div>
+      <div class="topbar-date" id="topbarDate"></div>
+    </div>
+  </div>
+
+  <div class="page-body">
+
+    <!-- BANNER -->
+    <div class="banner">
+      <div class="banner-text" style="position:relative;z-index:1;">
+        <h2>Bienvenue, <span id="bannerName">Famille</span> !</h2>
+        <p>Vous pouvez accéder aux dossiers médicaux des patients qui vous ont donné leur autorisation.</p>
+      </div>
+      <div class="banner-chips" style="flex-shrink:0;">
+        <div class="bchip">
+          <div class="bv" id="statAccess">—</div>
+          <div class="bl">Accès OK</div>
+        </div>
+        <div class="bchip">
+          <div class="bv" id="statDenied">—</div>
+          <div class="bl">Refusés</div>
+        </div>
+        <div class="bchip">
+          <div class="bv" id="statTotal">—</div>
+          <div class="bl">Total</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORMULAIRE D'ACCÈS -->
+    <div class="access-card">
+      <div class="access-card-title">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>
+        Accéder aux données d'un patient
+      </div>
+      <div class="aform">
+        <div class="frow">
+          <label>👤 ID du patient</label>
+          <input type="text" id="accessPatientId" placeholder="ex: P001" autocomplete="off"/>
+        </div>
+        <div class="frow">
+          <label>📂 Catégorie de données</label>
+          <select id="accessCategory">
+            <option value="0">🆔 Identité personnelle (PID)</option>
+            <option value="1">💊 Données médicales (MD)</option>
+            <option value="2">💰 Données financières (AFD)</option>
+          </select>
+        </div>
+        <button class="btn-access" id="btnAccess" onclick="accessPatientData()">
+          <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>
+          Accéder
+        </button>
+      </div>
+      <div class="access-note">
+        <span style="font-size:1rem;flex-shrink:0;">ℹ️</span>
+        <span><strong>Accès contrôlé par le patient :</strong> Vous ne pouvez consulter que les dossiers des patients qui vous ont explicitement autorisé.</span>
+      </div>
+    </div>
+
+    <!-- CARD : Patients autorisés (pleine largeur) -->
+    <div class="card" style="width:100%;">
+      <div class="card-header">
+        <div>
+          <h3>✅ Patients autorisés</h3>
+          <div class="ch-sub">Patients qui vous ont donné accès</div>
+        </div>
+        <button class="btn-refresh" onclick="loadMyPatients()">
+          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Actualiser
+        </button>
+      </div>
+      <div class="card-body" id="authorizedPatients">
+        <div class="loader"></div>
+      </div>
+      <div class="card-footer">
+        <p style="font-size:.75rem;color:var(--muted);text-align:center;">
+          Seuls les patients avec un statut "approuvé" apparaissent ici.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL DONNÉES -->
+<div class="overlay" id="dataOverlay" onclick="closeModal('dataOverlay')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <h3 id="modalTitle">Données du patient</h3>
+        <p id="modalSubtitle">Vérifié par blockchain</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('dataOverlay')">✕</button>
+    </div>
+    <div class="modal-body">
+      <pre id="modalContent">Chargement…</pre>
+    </div>
+    <div class="modal-foot">
+      <span class="tx-hash" id="modalTxHash">—</span>
+      <span class="db-badge db-ok" id="modalDecision">Visible</span>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL REFUS -->
+<div class="overlay" id="denyOverlay" onclick="closeModal('denyOverlay')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <h3 id="denyTitle">Accès refusé</h3>
+        <p>Permission non accordée</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('denyOverlay')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="no-perm">
+        <div class="np-icon">🔒</div>
+        <h4>Vous n'êtes pas autorisé</h4>
+        <p id="denyMessage">Le patient ne vous a pas encore accordé l'accès à ces données.</p>
+      </div>
+    </div>
+    <div class="modal-foot" style="justify-content:flex-end;">
+      <button onclick="closeModal('denyOverlay')" style="padding:8px 20px;background:var(--navy);color:#fff;border:none;border-radius:var(--r-sm);font-size:.85rem;font-weight:600;cursor:pointer;">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL LOGS -->
+<div class="overlay" id="logsOverlay" onclick="closeModal('logsOverlay')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      
+      <button class="modal-close" onclick="closeModal('logsOverlay')">✕</button>
+    </div>
+    <div class="modal-body" id="logsContent">
+      <div class="loader"></div>
+    </div>
+    <div class="modal-foot" style="justify-content:flex-end;">
+      <button onclick="closeModal('logsOverlay')" style="padding:8px 20px;background:var(--navy);color:#fff;border:none;border-radius:var(--r-sm);font-size:.85rem;font-weight:600;cursor:pointer;">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  const API_URL = '/api';
+  const token   = localStorage.getItem('token');
+  const user    = JSON.parse(localStorage.getItem('user') || '{}');
+
+  // Vérification auth + rôle
+  if (!token) { window.location.href = '/'; }
+  if (user.role && user.role !== 'PF') { window.location.href = '/'; }
+
+  // ─────────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    const firstName = (user.full_name || 'Famille').split(' ')[0];
+    document.getElementById('topbarName').textContent   = firstName;
+    document.getElementById('bannerName').textContent   = firstName;
+    document.getElementById('sidebarName').textContent  = user.full_name || 'Famille';
+    document.getElementById('topbarDate').textContent   = new Date().toLocaleDateString('fr-FR', {
+      weekday:'long', day:'numeric', month:'long'
+    });
+    const initials = (user.full_name || 'F').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+    document.getElementById('sidebarAvatar').textContent = initials;
+
+    loadMyPatients();
+  });
+
+  // =========================================================
+  // CHARGER LES PATIENTS AUTORISÉS
+  // =========================================================
+  async function loadMyPatients() {
+    const el = document.getElementById('authorizedPatients');
+    if (!el) return;
+    
+    el.innerHTML = '<div class="loader"></div>';
+    
+    try {
+      const response = await fetch(`${API_URL}/family/approved-patients`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Erreur HTTP: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      
+      if (!data.success) {
+        throw new Error(data.error || 'Erreur inconnue');
+      }
+      
+      const patients = data.patients || [];
+
+      // Mettre à jour les statistiques (simulées)
+      document.getElementById('statAccess').textContent = patients.length;
+      document.getElementById('statDenied').textContent = '0';
+      document.getElementById('statTotal').textContent = patients.length;
+
+      if (patients.length === 0) {
+        el.innerHTML = `
+          <div class="empty">
+            <div style="font-size:2rem;margin-bottom:8px;">👤</div>
+            <p>Aucun patient ne vous a encore autorisé.</p>
+            <p style="margin-top:6px;">Demandez à vos proches de vous ajouter depuis leur tableau de bord.</p>
+          </div>`;
+        return;
+      }
+
+      let html = '<div class="patients-list">';
+      patients.forEach(p => {
+        html += `
+          <div class="patient-item">
+            <div class="p-avatar">${(p.name || p.id).substring(0,2).toUpperCase()}</div>
+            <div class="p-info">
+              <div class="p-name">${p.name || `Patient ${p.id}`}</div>
+              <div class="p-id">ID: ${p.id} · ${p.relationship || 'Famille'}</div>
+              <div class="p-cats">
+                <span class="p-cat" style="background:var(--green-light);color:var(--green);">✅ Approuvé</span>
+              </div>
+            </div>
+            <button class="p-btn" onclick="accessPatientData('${p.id}')">Accéder</button>
+          </div>`;
+      });
+      html += '</div>';
+      
+      el.innerHTML = html;
+
+    } catch(e) {
+      console.error('❌ Erreur chargement patients:', e);
+      el.innerHTML = `
+        <div class="empty">
+          <p style="color:var(--red);">Impossible de charger la liste</p>
+          <p style="font-size:.7rem;">${e.message}</p>
+        </div>`;
+    }
+  }
+
+  // =========================================================
+  // ACCÈS AUX DONNÉES
+  // =========================================================
+  async function accessPatientData(prePatientId = null) {
+    const patientId = prePatientId || document.getElementById('accessPatientId').value.trim();
+    const category  = parseInt(document.getElementById('accessCategory').value);
+
+    if (!patientId) { toast('Veuillez saisir un ID patient', 'error'); return; }
+
+    const btn = document.getElementById('btnAccess');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Vérification…'; }
+
+    try {
+      const res  = await apiFetch('/blockchain/access-request', 'POST', { patientId, category });
+      const data = await res.json();
+
+      // Vérifier si c'est une erreur de permission
+      if (data.error === 'ACCESS_DENIED') {
+        document.getElementById('denyTitle').textContent = `Accès refusé — Patient ${patientId}`;
+        document.getElementById('denyMessage').textContent = 
+          data.message || 'Vous n\'avez pas la permission d\'accéder aux données de ce patient.';
+        openModal('denyOverlay');
+        toast('🔒 Accès non autorisé', 'error');
+        
+        if (btn) { 
+          btn.disabled = false; 
+          btn.innerHTML = '<svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg> Accéder'; 
+        }
+        return;
+      }
+
+      const granted = data.success === true && (data.granted === true || data.data != null);
+
+      if (granted) {
+        const catNames = ['Identité personnelle (PID)', 'Données médicales (MD)', 'Données financières (AFD)'];
+        document.getElementById('modalTitle').textContent    = `Patient ${patientId} — ${catNames[category]}`;
+        document.getElementById('modalSubtitle').textContent = `Décision : ${data.decision || 'Visible'}`;
+        document.getElementById('modalContent').textContent  = JSON.stringify(data.data, null, 2);
+        document.getElementById('modalTxHash').textContent   = data.txHash ? `TX: ${data.txHash}` : '—';
+
+        const badge = document.getElementById('modalDecision');
+        badge.textContent  = data.decision || 'Autorisé';
+        badge.className    = 'db-badge ' + (
+          (data.decision||'').toLowerCase().includes('pseudo') ? 'db-pseudo' : 'db-ok'
+        );
+
+        openModal('dataOverlay');
+        toast('✅ Accès accordé', 'success');
+
+      } else {
+        const msg = data.message || data.error || `Le patient ${patientId} ne vous a pas autorisé.`;
+        document.getElementById('denyTitle').textContent  = `Accès refusé — Patient ${patientId}`;
+        document.getElementById('denyMessage').textContent = msg;
+        openModal('denyOverlay');
+        toast('🔒 Accès non autorisé', 'error');
+      }
+
+    } catch(e) {
+      console.error('Erreur accès:', e);
+      toast('Erreur de connexion au serveur', 'error');
+    } finally {
+      if (btn) { 
+        btn.disabled = false; 
+        btn.innerHTML = '<svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg> Accéder'; 
+      }
+    }
+  }
+
+  // =========================================================
+  // VOIR TOUT L'HISTORIQUE
+  // =========================================================
+  async function viewAuditLog() {
+    openModal('logsOverlay');
+    const el = document.getElementById('logsContent');
+    if (!el) return;
+    
+    el.innerHTML = '<div class="loader"></div>';
+
+    try {
+      const response = await fetch(`${API_URL}/blockchain/logs`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      
+      const data = await response.json();
+      
+      if (!data.success) {
+        throw new Error(data.error || 'Erreur inconnue');
+      }
+
+      let logs = data.logs || [];
+
+      // Filtrer pour l'utilisateur PF
+      if (user.role === 'PF') {
+        if (user.blockchain_address) {
+          logs = logs.filter(log => 
+            log.requester && log.requester.toLowerCase() === user.blockchain_address.toLowerCase()
+          );
+        } else {
+          logs = logs.filter(log => log.role && log.role.includes('PF'));
+        }
+      }
+
+      if (logs.length === 0) {
+        el.innerHTML = '<div class="empty">Aucun historique trouvé</div>';
+        return;
+      }
+
+      let html = '';
+      logs.forEach(log => {
+        const isGranted = log.granted === true || log.granted === 1 || log.granted === 'true';
+        
+        html += `
+          <div style="display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--line);">
+            <div style="width:8px; height:8px; border-radius:50%; 
+                        background:${isGranted ? 'var(--green)' : 'var(--red)'}; 
+                        margin-top:5px; flex-shrink:0;"></div>
+            <div style="flex:1;">
+              <div style="font-size:.82rem; font-weight:500; color:var(--navy);">
+                Patient ${log.patientId || '?'} · ${log.category || 'N/A'}
+              </div>
+              <div style="font-size:.72rem; color:var(--muted); margin-top:2px;">
+                ${log.timestamp || '—'} · ${log.decision || '—'}
+              </div>
+              ${log.requester ? 
+                `<div style="font-family:monospace; font-size:.63rem; color:var(--muted);">
+                  ${log.requester.substring(0,10)}...${log.requester.substring(38)}
+                 </div>` 
+                : ''}
+            </div>
+            <span style="font-size:.68rem; font-weight:700; padding:2px 9px; 
+                        border-radius:10px; background:${isGranted ? 'var(--green-light)' : 'var(--red-light)'}; 
+                        color:${isGranted ? 'var(--green)' : 'var(--red)'}; flex-shrink:0;">
+              ${isGranted ? 'Autorisé' : 'Refusé'}
+            </span>
+          </div>
+        `;
+      });
+      
+      el.innerHTML = html;
+
+    } catch(e) {
+      console.error('Erreur logs:', e);
+      el.innerHTML = '<div class="empty">Erreur de chargement</div>';
+    }
+  }
+
+  // =========================================================
+  // UTILITAIRES
+  // =========================================================
+  function apiFetch(path, method = 'GET', body = null) {
+    const opts = {
+      method,
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    };
+    if (body) opts.body = JSON.stringify(body);
+    return fetch(API_URL + path, opts);
+  }
+
+  function openModal(id)  { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function toast(msg, type = 'info') {
+    const c = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    t.className   = `toast ${type}`;
+    t.textContent = msg;
+    c.appendChild(t);
+    setTimeout(() => t.remove(), 3800);
+  }
+
+  function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = '/';
+  }
+</script>
+</body>
+</html>
