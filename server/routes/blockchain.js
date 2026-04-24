@@ -4,252 +4,184 @@ const path = require('path');
 const fs = require('fs').promises;
 const { web3, contract } = require('../config/blockchain');
 const auth = require('../middleware/auth');
+const logger = require('../utils/logger');
+const { ROLES, DECISION_NAMES, CATEGORY_NAMES, ROLE_NAMES } = require('../utils/constants');
+const { validateBody } = require('../middleware/validate');
+const { schemas } = require('../utils/validation');
+const { applyMasking } = require('../utils/masking');
+const { hasApprovedFamilyConsent, parsePagination } = require('../utils/helpers');
 
 const router = express.Router();
 
-// Path to patient data (JSON files)
 const DATA_PATH = path.join(__dirname, '../../data');
-const { applyMasking } = require('../utils/masking');
 
-// ===========================================
-// VÉRIFIER LE CONSENTEMENT FAMILLE
-// ===========================================
-async function checkFamilyConsent(patientId, familyMemberId) {
+router.post('/access-request', auth.verifyToken, validateBody(schemas.blockchainAccessRequest), async (req, res) => {
     try {
-        const db = require('../config/database');
-        
-        const relationship = await db.get(
-            `SELECT * FROM family_relationships 
-             WHERE patient_id = ? AND family_member_id = ? AND status = 'approved'`,
-            [patientId, familyMemberId]
-        );
-        
-        return !!relationship;
-    } catch (error) {
-        console.error('❌ Erreur vérification consentement:', error);
-        return false;
-    }
-}
-
-// ===========================================
-// Access Request Endpoint
-// ===========================================
-router.post('/access-request', auth.verifyToken, async (req, res) => {
-    try {
-        const { patientId, category } = req.body;
+        const { patientId, category } = req.validatedBody;
         const user = req.user;
 
-        console.log('\n' + '='.repeat(50));
-        console.log('🔐 BLOCKCHAIN ACCESS REQUEST');
-        console.log('='.repeat(50));
-        console.log(`👤 User: ${user.email} (${user.role})`);
-        console.log(`🆔 Patient: ${patientId}`);
-        console.log(`📂 Category: ${getCategoryName(category)}`);
+        logger.info('Blockchain', 'Access request', { userId: user.id, patientId, category });
 
-        // Vérifier le consentement pour les membres de famille
-        let hasConsent = true; // Par défaut pour les autres rôles
+        let hasConsent = true;
         
-        if (user.role === 'PF') {
-            console.log('👪 Membre de famille - vérification du consentement...');
-            hasConsent = await checkFamilyConsent(patientId, user.id);
-            console.log(`   Consentement: ${hasConsent ? '✅ OUI' : '❌ NON'}`);
+        if (user.role === ROLES.PF) {
+            hasConsent = await hasApprovedFamilyConsent(patientId, user.id);
+            logger.info('Blockchain', 'Family consent check', { hasConsent });
             
             if (!hasConsent) {
                 return res.json({
                     success: true,
                     granted: false,
                     error: 'ACCESS_DENIED',
-                    message: 'Vous n\'avez pas la permission d\'accéder aux données de ce patient.',
-                    details: 'Le patient ne vous a pas encore accordé l\'accès.'
+                    message: 'You do not have permission to access this patient\'s data.',
+                    details: 'The patient has not granted you access yet.'
                 });
             }
         }
 
-        // Get blockchain accounts
         const accounts = await web3.eth.getAccounts();
-        
-        // Use user's blockchain address if available, otherwise first account
-        const fromAddress = user.blockchain_address || accounts[0];
-        console.log(`📍 From address: ${fromAddress}`);
+        const fromAddress = user.blockchain_address && user.blockchain_address.trim() !== '' 
+            ? user.blockchain_address 
+            : (accounts[0] || '0x0000000000000000000000000000000000000000');
 
-        // Call smart contract to check access (simulation)
-        console.log('📞 Calling smart contract...');
-        const result = await contract.methods.requestAccess(patientId, category)
-            .call({ from: fromAddress });
+        const categoryNum = parseInt(category);
+        const attributeNum = 0;
 
-        const decision = parseInt(result[0]);
-        const granted = result[1];
+        try {
+            const result = await contract.methods.requestAccess(patientId, categoryNum, attributeNum)
+                .call({ from: fromAddress });
 
-        console.log(`✅ Decision: ${getDecisionName(decision)} (${decision})`);
-        console.log(`🔓 Granted: ${granted}`);
+            const decision = parseInt(result[0]);
+            const granted = result[1];
 
-        if (!granted) {
-            return res.json({
+            if (!granted) {
+                return res.json({
+                    success: true,
+                    granted: false,
+                    decision: DECISION_NAMES[decision],
+                    message: 'Access denied by smart contract'
+                });
+            }
+
+            const tx = await contract.methods.requestAccess(patientId, categoryNum, attributeNum)
+                .send({ from: fromAddress, gas: 3000000 });
+            
+            logger.info('Blockchain', 'Access recorded on chain', { txHash: tx.transactionHash });
+            
+            const db = require('../config/database');
+            await db.run(
+                `INSERT INTO access_logs (requester_address, role, patient_id, category, attribute, timestamp, decision, granted) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+                [fromAddress, user.role, patientId, categoryNum, attributeNum, Date.now(), decision, granted ? 1 : 0]
+            );
+
+            const patientData = await loadPatientData(patientId);
+            
+            if (!patientData) {
+                return res.status(404).json({ success: false, error: 'Patient not found' });
+            }
+
+            const maskedData = applyMasking(patientData, user.role, parseInt(category), hasConsent);
+
+            if (maskedData && maskedData.error === 'ACCESS_DENIED') {
+                return res.json({
+                    success: true,
+                    granted: false,
+                    error: 'ACCESS_DENIED',
+                    message: maskedData.message || 'Access denied',
+                    details: maskedData.details
+                });
+            }
+
+            logger.info('Blockchain', 'Access granted', { txHash: tx.transactionHash, patientId });
+
+            res.json({
                 success: true,
-                granted: false,
-                decision: getDecisionName(decision),
-                message: 'Accès refusé par le smart contract'
+                granted: true,
+                decision: DECISION_NAMES[decision],
+                decisionCode: decision,
+                data: maskedData,
+                txHash: tx.transactionHash,
+                role: user.role,
+                message: `Access granted with ${DECISION_NAMES[decision]}`
             });
+
+        } catch (contractError) {
+            if (contractError.message.includes('revert')) {
+                return res.status(403).json({
+                    success: false,
+                    error: 'Smart contract rejected the request',
+                    details: contractError.message
+                });
+            }
+            throw contractError;
         }
-
-        // Submit actual transaction to blockchain
-        console.log('📝 Submitting transaction to blockchain...');
-        const tx = await contract.methods.requestAccess(patientId, category)
-            .send({ 
-                from: fromAddress, 
-                gas: 3000000 
-            });
-
-        console.log(`✅ Transaction hash: ${tx.transactionHash}`);
-
-        // Load patient data from JSON file
-        console.log(`📁 Loading patient data for ${patientId}...`);
-        const patientData = await loadPatientData(patientId);
-        
-        if (!patientData) {
-            return res.status(404).json({ 
-                success: false,
-                error: 'Patient non trouvé' 
-            });
-        }
-
-        console.log(`✅ Patient data loaded for ${patientData.name || patientId}`);
-
-        // Apply masking based on role, decision, and consent
-        console.log('🎭 Applying data masking...');
-        const maskedData = applyMasking(patientData, user.role, category, hasConsent);
-
-        // Vérifier si le masking a retourné une erreur
-        if (maskedData && maskedData.error === 'ACCESS_DENIED') {
-            return res.json({
-                success: true,
-                granted: false,
-                error: 'ACCESS_DENIED',
-                message: maskedData.message || 'Accès refusé',
-                details: maskedData.details
-            });
-        }
-
-        console.log('='.repeat(50) + '\n');
-
-        res.json({
-            success: true,
-            granted: true,
-            decision: getDecisionName(decision),
-            decisionCode: decision,
-            data: maskedData,
-            txHash: tx.transactionHash,
-            role: user.role,
-            message: `Accès accordé avec ${getDecisionName(decision)}`
-        });
 
     } catch (error) {
-        console.error('❌ Blockchain error:', error);
-        
-        if (error.message.includes('revert')) {
-            return res.status(403).json({
-                success: false,
-                error: 'Smart contract a rejeté la requête',
-                details: error.message
-            });
-        }
-        
-        res.status(500).json({ 
-            success: false,
-            error: error.message 
-        });
+        logger.error('Blockchain', 'Access request failed', { error: error.message });
+        res.status(500).json({ success: false, error: error.message });
     }
 });
 
-// ===========================================
-// Get Access Logs
-// ===========================================
 router.get('/logs', auth.verifyToken, async (req, res) => {
     try {
-        console.log('\n📋 Fetching blockchain logs...');
         const user = req.user;
-        
-        let logs = [];
+        const { page, limit, offset } = parsePagination(req.query);
         let formattedLogs = [];
         
         try {
-            logs = await contract.methods.getLogs().call();
-            console.log(`✅ Found ${logs.length} logs from blockchain`);
+            const logs = await contract.methods.getLogs().call();
+            logger.info('Blockchain', 'Logs fetched from chain', { count: logs.length });
             
-            formattedLogs = logs.map(log => {
-                const safeValue = (value) => {
-                    if (value === null || value === undefined) return null;
-                    if (typeof value === 'bigint') return Number(value);
-                    if (typeof value === 'object' && value !== null) {
-                        if (value.toString && typeof value.toString === 'function') {
-                            const str = value.toString();
-                            if (str.length < 15) return Number(str);
-                            return str;
-                        }
-                    }
-                    return value;
-                };
-
-                // Obtenir le code du rôle pour le mapping
-                const roleCode = safeValue(log.role);
-                
-                return {
-                    requester: log.requester || 'Unknown',
-                    role: getRoleName(roleCode),
-                    roleCode: roleCode,
-                    patientId: log.patientId || 'Unknown',
-                    category: getCategoryName(safeValue(log.category)),
-                    categoryCode: safeValue(log.category),
-                    timestamp: log.timestamp ? new Date(Number(safeValue(log.timestamp)) * 1000).toLocaleString('fr-FR') : new Date().toLocaleString('fr-FR'),
-                    decision: getDecisionName(safeValue(log.decision)),
-                    decisionCode: safeValue(log.decision),
-                    granted: log.granted || false
-                };
-            });
-            
+            formattedLogs = logs.map(log => formatLogEntry(log)).slice(offset, offset + limit);
         } catch (error) {
-            console.log('⚠️ Could not fetch logs from blockchain, using simulated logs');
-            console.log('Error:', error.message);
-            
-            formattedLogs = generateSimulatedLogs(user);
+            logger.warn('Blockchain', 'Using database logs', { error: error.message });
+            const db = require('../config/database');
+            const dbLogs = await db.all(
+                `SELECT * FROM access_logs ORDER BY created_at DESC LIMIT ? OFFSET ?`,
+                [limit, offset]
+            );
+            formattedLogs = dbLogs.map(log => ({
+                requester: log.requester_address,
+                role: log.role,
+                patientId: log.patient_id,
+                category: log.category,
+                attribute: log.attribute,
+                timestamp: new Date(log.created_at).toISOString(),
+                decision: log.decision,
+                granted: log.granted === 1
+            }));
         }
 
-        // Filtrer les logs pour les membres de famille
-        if (user.role === 'PF') {
+        if (user.role === ROLES.PF) {
             const db = require('../config/database');
-            
             const approvedPatients = await db.all(
-                `SELECT patient_id FROM family_relationships 
-                 WHERE family_member_id = ? AND status = 'approved'`,
+                `SELECT patient_id FROM family_relationships WHERE family_member_id = ? AND status = 'approved'`,
                 [user.id]
             );
-            
             const approvedIds = approvedPatients.map(p => p.patient_id);
-            console.log('✅ Patients approuvés:', approvedIds);
             
-            formattedLogs = formattedLogs.filter(log => 
-                approvedIds.includes(log.patientId) &&
-                (log.requester?.toLowerCase() === user.blockchain_address?.toLowerCase() || 
-                 log.role?.includes('PF'))
-            );
+            formattedLogs = formattedLogs.filter(log => {
+                if (!approvedIds.includes(log.patientId)) return false;
+                const requesterAddress = (log.requester || '').toLowerCase();
+                const userAddress = (user.blockchain_address || '').toLowerCase();
+                return userAddress === '' || requesterAddress === userAddress || log.role?.includes('PF');
+            });
         }
-
-        console.log(`📊 Returning ${formattedLogs.length} logs`);
 
         res.json({
             success: true,
             count: formattedLogs.length,
+            data: formattedLogs,
             logs: formattedLogs
         });
 
     } catch (error) {
-        console.error('❌ Error getting logs:', error);
-        
+        logger.error('Blockchain', 'Failed to get logs', { error: error.message });
         const simulatedLogs = generateSimulatedLogs(req.user);
-        
         res.json({
             success: true,
             count: simulatedLogs.length,
+            data: simulatedLogs,
             logs: simulatedLogs,
             simulated: true,
             message: 'Using simulated logs (blockchain unavailable)'
@@ -257,58 +189,25 @@ router.get('/logs', auth.verifyToken, async (req, res) => {
     }
 });
 
-// ===========================================
-// Generate Simulated Logs
-// ===========================================
-function generateSimulatedLogs(user) {
-    const logs = [];
-    const now = Date.now();
-    
-    if (user && user.role === 'PF') {
-        const patients = ['P002', 'P003'];
-        
-        for (let i = 0; i < 5; i++) {
-            const date = new Date(now - i * 86400000);
-            const patientId = patients[Math.floor(Math.random() * patients.length)];
-            
-            logs.push({
-                requester: user.blockchain_address || '0xFamilyAddress',
-                role: 'PF (Family)',
-                roleCode: 1,
-                patientId: patientId,
-                category: ['PID (Personal ID)', 'MD (Medical Data)', 'AFD (Admin/Financial)'][Math.floor(Math.random() * 3)],
-                categoryCode: Math.floor(Math.random() * 3),
-                timestamp: date.toLocaleString('fr-FR'),
-                decision: ['V (Visible)', 'Pseudo (Pseudonymization)', 'Gen (Generalization)'][Math.floor(Math.random() * 3)],
-                decisionCode: Math.floor(Math.random() * 3),
-                granted: true
-            });
-        }
-    } else {
-        const patients = ['P001', 'P002', 'P003'];
-        for (let i = 0; i < 10; i++) {
-            const date = new Date(now - i * 3600000);
-            logs.push({
-                requester: `0x${Math.random().toString(16).substring(2, 10)}`,
-                role: ['PA', 'HP', 'IN'][Math.floor(Math.random() * 3)] + ' (Role)',
-                roleCode: Math.floor(Math.random() * 8),
-                patientId: patients[Math.floor(Math.random() * patients.length)],
-                category: ['PID (Personal ID)', 'MD (Medical Data)', 'AFD (Admin/Financial)'][Math.floor(Math.random() * 3)],
-                categoryCode: Math.floor(Math.random() * 3),
-                timestamp: date.toLocaleString('fr-FR'),
-                decision: ['V (Visible)', 'Pseudo (Pseudonymization)', 'Gen (Generalization)'][Math.floor(Math.random() * 3)],
-                decisionCode: Math.floor(Math.random() * 3),
-                granted: Math.random() > 0.2
-            });
-        }
+router.get('/health', auth.verifyToken, async (req, res) => {
+    try {
+        await web3.eth.getChainId();
+        const logs = await contract.methods.getLogCount().call();
+        res.json({
+            success: true,
+            blockchain: 'connected',
+            logCount: Number(logs)
+        });
+    } catch (error) {
+        res.json({
+            success: true,
+            blockchain: 'disconnected',
+            error: error.message,
+            note: 'Using simulated logs'
+        });
     }
-    
-    return logs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-}
+});
 
-// ===========================================
-// Get User's Role from Blockchain (CORRIGÉ)
-// ===========================================
 router.get('/my-role', auth.verifyToken, async (req, res) => {
     try {
         const user = req.user;
@@ -317,7 +216,6 @@ router.get('/my-role', auth.verifyToken, async (req, res) => {
         
         const role = await contract.methods.getMyRole().call({ from: fromAddress });
         
-        // 🔧 CORRECTION : Convertir BigInt en nombre
         let roleNumber;
         if (typeof role === 'bigint') {
             roleNumber = Number(role);
@@ -327,70 +225,86 @@ router.get('/my-role', auth.verifyToken, async (req, res) => {
             roleNumber = parseInt(role);
         }
         
-        console.log(`📍 Rôle récupéré: ${roleNumber} -> ${getRoleName(roleNumber)}`);
+        logger.info('Blockchain', 'Role retrieved', { roleCode: roleNumber, roleName: ROLE_NAMES[roleNumber] });
         
         res.json({
             success: true,
-            role: getRoleName(roleNumber),
+            role: ROLE_NAMES[roleNumber],
             roleCode: roleNumber
         });
     } catch (error) {
-        console.error('Error getting role:', error);
+        logger.error('Blockchain', 'Failed to get role', { error: error.message });
         res.status(500).json({ error: error.message });
     }
 });
 
-// ===========================================
-// Helper Functions
-// ===========================================
-
 async function loadPatientData(patientId) {
     try {
         const filePath = path.join(DATA_PATH, `patient_${patientId}.json`);
-        console.log(`   📍 Loading from: ${filePath}`);
         const data = await fs.readFile(filePath, 'utf8');
         return JSON.parse(data);
     } catch (error) {
-        console.error(`❌ Error loading patient ${patientId}:`, error.message);
+        logger.warn('Blockchain', 'Patient data not found', { patientId });
         return null;
     }
 }
 
-function getDecisionName(decision) {
-    const num = parseInt(decision);
-    const decisions = [
-        'V (Visible)',
-        'Pseudo (Pseudonymization)',
-        'Gen (Generalization)',
-        'Aggr (Aggregation)',
-        'Suppr (Suppression)'
-    ];
-    return decisions[num] || `Unknown (${num})`;
+function formatLogEntry(log) {
+    const safeValue = (value) => {
+        if (value === null || value === undefined) return null;
+        if (typeof value === 'bigint') return Number(value);
+        if (typeof value === 'object' && value !== null) {
+            if (value.toString && typeof value.toString === 'function') {
+                const str = value.toString();
+                if (str.length < 15) return Number(str);
+                return str;
+            }
+        }
+        return value;
+    };
+
+    const roleCode = safeValue(log.role);
+    const categoryCode = safeValue(log.category);
+    const attributeCode = safeValue(log.attribute);
+    
+    return {
+        requester: log.requester || 'Unknown',
+        role: ROLE_NAMES[roleCode] || `Role ${roleCode}`,
+        roleCode: roleCode,
+        patientId: log.patientId || 'Unknown',
+        category: CATEGORY_NAMES[categoryCode] || `Category ${categoryCode}`,
+        categoryCode: categoryCode,
+        attributeCode: attributeCode,
+        timestamp: log.timestamp ? new Date(Number(safeValue(log.timestamp)) * 1000).toISOString() : new Date().toISOString(),
+        decision: DECISION_NAMES[safeValue(log.decision)] || `Decision ${safeValue(log.decision)}`,
+        decisionCode: safeValue(log.decision),
+        granted: log.granted || false
+    };
 }
 
-function getRoleName(role) {
-    const num = parseInt(role);
-    const roles = [
-        'PA (Patient)',
-        'PF (Family)',
-        'HP (Doctor)',
-        'HI (Hospital)',
-        'IN (Insurance)',
-        'RE (Researcher)',
-        'TS (Tech System)',
-        'LS (Legal System)'
-    ];
-    return roles[num] || `Role ${num}`;
-}
-
-function getCategoryName(cat) {
-    const num = parseInt(cat);
-    const categories = [
-        'PID (Personal ID)',
-        'MD (Medical Data)',
-        'AFD (Admin/Financial)'
-    ];
-    return categories[num] || `Category ${num}`;
+function generateSimulatedLogs(user) {
+    const logs = [];
+    const now = Date.now();
+    const patients = user.role === ROLES.PF ? ['P002', 'P003'] : ['P001', 'P002', 'P003'];
+    const categories = Object.values(CATEGORY_NAMES);
+    const decisions = Object.values(DECISION_NAMES);
+    
+    for (let i = 0; i < 5; i++) {
+        logs.push({
+            requester: user.blockchain_address || '0xFamilyAddress',
+            role: ROLE_NAMES[user.role] || user.role,
+            roleCode: user.role,
+            patientId: patients[Math.floor(Math.random() * patients.length)],
+            category: categories[Math.floor(Math.random() * categories.length)],
+            categoryCode: Math.floor(Math.random() * 3),
+            timestamp: new Date(now).toISOString(),
+            decision: decisions[Math.floor(Math.random() * decisions.length)],
+            decisionCode: Math.floor(Math.random() * 3),
+            granted: Math.random() > 0.2
+        });
+    }
+    
+    return logs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 }
 
 module.exports = router;

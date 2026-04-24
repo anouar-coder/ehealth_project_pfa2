@@ -2,23 +2,19 @@
 const express = require('express');
 const db = require('../config/database');
 const auth = require('../middleware/auth');
+const logger = require('../utils/logger');
+const { ROLES, STATUS } = require('../utils/constants');
+const { getPatientByUserId } = require('../utils/helpers');
 
 const router = express.Router();
 
-// ===========================================
-// GET MY PERMISSIONS (for patient)
-// ===========================================
 router.get('/my', auth.verifyToken, async (req, res) => {
     try {
-        if (req.user.role !== 'PA') {
+        if (req.user.role !== ROLES.PA) {
             return res.status(403).json({ error: 'Only patients can view permissions' });
         }
 
-        const patient = await db.get(
-            'SELECT patient_id FROM patients WHERE user_id = ?',
-            [req.user.id]
-        );
-
+        const patient = await getPatientByUserId(req.user.id);
         if (!patient) {
             return res.status(404).json({ error: 'Patient record not found' });
         }
@@ -38,8 +34,8 @@ router.get('/my', auth.verifyToken, async (req, res) => {
                 fr.created_at
             FROM family_relationships fr
             JOIN users u ON fr.family_member_id = u.id
-            WHERE fr.patient_id = ? AND fr.status = 'approved'`,
-            [patient.patient_id]
+            WHERE fr.patient_id = ? AND fr.status = ?`,
+            [patient.patient_id, STATUS.APPROVED]
         );
 
         const legalPermissions = await db.all(
@@ -56,20 +52,22 @@ router.get('/my', auth.verifyToken, async (req, res) => {
                 CASE WHEN lr.status = 'approved' THEN 1 ELSE 0 END as is_active,
                 lr.created_at
             FROM legal_requests lr
-            WHERE lr.patient_id = ? AND lr.status = 'approved'`,
-            [patient.patient_id]
+            WHERE lr.patient_id = ? AND lr.status = ?`,
+            [patient.patient_id, STATUS.APPROVED]
         );
 
         const permissions = [...familyPermissions, ...legalPermissions];
 
+        logger.info('Permissions', 'Permissions loaded', { patientId: patient.patient_id });
+
         res.json({
             success: true,
-            permissions,
+            data: permissions,
             patientId: patient.patient_id
         });
 
     } catch (error) {
-        console.error('Error loading permissions:', error);
+        logger.error('Permissions', 'Failed to load', { error: error.message });
         res.status(500).json({ error: 'Failed to load permissions' });
     }
 });

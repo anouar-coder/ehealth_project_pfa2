@@ -1,56 +1,42 @@
 // server/routes/auth.js
 const express = require('express');
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
 const db = require('../config/database');
 const auth = require('../middleware/auth');
+const logger = require('../utils/logger');
+const { schemas } = require('../utils/validation');
+const { validateBody } = require('../middleware/validate');
+const { authLimiter } = require('../middleware/rateLimiter');
+const { createNotification, getUserByEmail, Errors } = require('../utils/helpers');
 
 const router = express.Router();
 
-// Register new user
-router.post('/register', async (req, res) => {
+router.post('/register', authLimiter, validateBody(schemas.register), async (req, res) => {
     try {
-        const { email, password, full_name, role, blockchain_address } = req.body;
+        const { email, password, full_name, role, blockchain_address } = req.validatedBody;
 
-        // Validate required fields
-        if (!email || !password || !full_name || !role) {
-            return res.status(400).json({ error: 'Missing required fields' });
-        }
-
-        // Check if user exists
-        const existingUser = await db.get(
-            'SELECT id FROM users WHERE email = ? OR blockchain_address = ?',
-            [email, blockchain_address || '']
-        );
-
+        const existingUser = await getUserByEmail(email);
         if (existingUser) {
             return res.status(400).json({ error: 'User already exists' });
         }
 
-        // Hash password
         const salt = await bcrypt.genSalt(10);
         const password_hash = await bcrypt.hash(password, salt);
 
-        // Insert user
         const result = await db.run(
             `INSERT INTO users (email, password_hash, full_name, role, blockchain_address) 
              VALUES (?, ?, ?, ?, ?)`,
             [email, password_hash, full_name, role, blockchain_address || null]
         );
 
-        // Get created user
         const newUser = await db.get('SELECT * FROM users WHERE id = ?', [result.id]);
-
-        // Generate token
         const token = auth.generateToken(newUser);
 
-        // Create welcome notification
-        await db.run(
-            `INSERT INTO notifications (user_id, message) VALUES (?, ?)`,
-            [result.id, `Welcome to E-Health platform, ${full_name}!`]
-        );
+        await createNotification(result.id, `Welcome to E-Health platform, ${full_name}!`);
 
-        res.json({
+        logger.info('Auth', 'User registered', { userId: newUser.id, role });
+
+        res.status(201).json({
             success: true,
             token,
             user: {
@@ -63,37 +49,29 @@ router.post('/register', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Registration error:', error);
+        logger.error('Auth', 'Registration failed', { error: error.message });
         res.status(500).json({ error: 'Registration failed' });
     }
 });
 
-// Login
-router.post('/login', async (req, res) => {
+router.post('/login', authLimiter, validateBody(schemas.login), async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const { email, password } = req.validatedBody;
 
-        // Validate
-        if (!email || !password) {
-            return res.status(400).json({ error: 'Email and password required' });
-        }
-
-        // Get user
-        const user = await db.get('SELECT * FROM users WHERE email = ?', [email]);
-
+        const user = await getUserByEmail(email);
         if (!user) {
+            logger.warn('Auth', 'Login failed - user not found', { email });
             return res.status(401).json({ error: 'Invalid credentials' });
         }
 
-        // Check password
         const validPassword = await bcrypt.compare(password, user.password_hash);
-
         if (!validPassword) {
+            logger.warn('Auth', 'Login failed - invalid password', { email });
             return res.status(401).json({ error: 'Invalid credentials' });
         }
 
-        // Generate token
         const token = auth.generateToken(user);
+        logger.info('Auth', 'User logged in', { userId: user.id });
 
         res.json({
             success: true,
@@ -108,12 +86,11 @@ router.post('/login', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Login error:', error);
+        logger.error('Auth', 'Login failed', { error: error.message });
         res.status(500).json({ error: 'Login failed' });
     }
 });
 
-// Get current user
 router.get('/me', auth.verifyToken, async (req, res) => {
     try {
         const user = await db.get(
@@ -122,6 +99,7 @@ router.get('/me', auth.verifyToken, async (req, res) => {
         );
         res.json({ success: true, user });
     } catch (error) {
+        logger.error('Auth', 'Failed to get user', { error: error.message });
         res.status(500).json({ error: 'Failed to get user' });
     }
 });

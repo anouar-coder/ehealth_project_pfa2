@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -188,37 +188,37 @@
       <div class="icon-box"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg></div>
       E-Health
     </div>
-    <div class="sub">Portail Clinique</div>
+    <div class="sub">Clinical Portal</div>
   </div>
   <div class="sidebar-user">
     <div class="user-avatar" id="sidebarAvatar">--</div>
-    <div class="user-name" id="sidebarName">Chargement…</div>
-    <div class="user-role">Médecin</div>
-    <div class="user-badge">👨‍⚕️ Médecin</div>
+    <div class="user-name" id="sidebarName">Loading…</div>
+    <div class="user-role">Doctor</div>
+    <div class="user-badge">👨‍⚕️ Doctor</div>
   </div>
   <div class="sidebar-nav">
     <div class="nav-label">Navigation</div>
     
     <a class="nav-item active">
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" width="18" height="18"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-      Tableau de bord
+      Dashboard
     </a>
     <a class="nav-item" onclick="loadMyPatients()">
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-      Mes patients
+      My Patients
     </a>
     
   </div>
   <div class="sidebar-footer">
-    <button class="logout-btn" onclick="logout()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg> Déconnexion</button>
+    <button class="logout-btn" onclick="logout()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg> Sign out</button>
   </div>
 </nav>
 
 <div class="main">
   <div class="topbar">
     <div>
-      <h1>Bienvenue, Dr. <span id="topbarName">Médecin</span></h1>
-      <p>Portail Clinique · Accès sécurisé par blockchain</p>
+      <h1>Welcome, Dr. <span id="topbarName">Doctor</span></h1>
+      <p>Clinical Portal · Blockchain-secured access</p>
     </div>
     <div class="topbar-right">
       <div class="topbar-notif" onclick="loadMyPatients()">
@@ -233,20 +233,20 @@
 
     <div class="banner">
       <div class="banner-text">
-        <h2>Accès clinique sécurisé</h2>
-        <p>Tous les accès aux dossiers patients sont enregistrés sur la blockchain. Vos identifiants sont vérifiés pour chaque demande.</p>
+        <h2>Secure clinical access</h2>
+        <p>All patient record access is logged on the blockchain. Your credentials are verified for each request.</p>
       </div>
       <div class="banner-stats">
         <div class="vital-chip">
-          <div class="v-label">Patients aujourd'hui</div>
+          <div class="v-label">Patients Today</div>
           <div class="v-value" id="statToday">0</div>
         </div>
         <div class="vital-chip alert">
-          <div class="v-label">En attente</div>
+          <div class="v-label">Pending</div>
           <div class="v-value" id="statPending">0</div>
         </div>
         <div class="vital-chip">
-          <div class="v-label">Accès accordés</div>
+          <div class="v-label">Access Granted</div>
           <div class="v-value" id="statGranted">0</div>
         </div>
       </div>
@@ -257,40 +257,36 @@
       
       <div class="quick-card" onclick="quickAction('P001', 0)">
         <div class="qc-icon teal"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>
-        <div><div class="qc-label">Identité patient</div><div class="qc-sub">Nom, SSN, données démographiques</div></div>
+        <div><div class="qc-label">Patient Identity</div><div class="qc-sub">Name, SSN, demographics</div></div>
         <div class="qc-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></div>
       </div>
       <div class="quick-card" onclick="quickAction('P001', 1)">
         <div class="qc-icon green"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div>
-        <div><div class="qc-label">Dossier médical</div><div class="qc-sub">Diagnostics, traitements, IoT</div></div>
+        <div><div class="qc-label">Medical Records</div><div class="qc-sub">Diagnoses, treatments, IoT</div></div>
         <div class="qc-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></div>
       </div>
       <div class="quick-card" onclick="quickAction('P001', 2)">
         <div class="qc-icon amber"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg></div>
-        <div><div class="qc-label">Admin & Finances</div><div class="qc-sub">Assurance, facturation</div></div>
+        <div><div class="qc-label">Admin & Finances</div><div class="qc-sub">Insurance, billing</div></div>
         <div class="qc-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></div>
       </div>
-      <div class="quick-card" onclick="viewAuditLog()">
-        <div class="qc-icon red"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg></div>
-        <div><div class="qc-label">Audit Blockchain</div><div class="qc-sub">Historique complet</div></div>
-        <div class="qc-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></div>
-      </div>
+      
     </div>
 
     <!-- MES PATIENTS -->
     <div class="card">
       <div class="card-header">
         <div>
-          <h3>Mes patients</h3>
-          <div class="ch-sub">Accès rapide aux dossiers patients</div>
+          <h3>My Patients</h3>
+          <div class="ch-sub">Quick access to patient records</div>
         </div>
-        <button class="btn-refresh" onclick="loadMyPatients()">
-          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          Actualiser
-        </button>
+<button class="btn-refresh" onclick="loadMyPatients()">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Refresh
+          </button>
       </div>
       <div class="card-body" id="patientsList">
-        <div class="empty">Chargement des patients...</div>
+<div class="empty">Loading patients...</div>
       </div>
     </div>
 
@@ -298,18 +294,18 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <h3>Accéder aux données d'un patient</h3>
-          <div class="ch-sub">Demande vérifiée par blockchain</div>
+          <h3>Access a Patient's Data</h3>
+          <div class="ch-sub">Blockchain-verified request</div>
         </div>
       </div>
       <div class="card-body">
         <div class="access-form">
           <div class="form-row">
-            <label>ID Patient</label>
-            <input type="text" id="patientIdInput" placeholder="ex: P001" value="P001"/>
+            <label>Patient ID</label>
+            <input type="text" id="patientIdInput" placeholder="e.g. P001" value="P001"/>
           </div>
           <div class="form-row">
-            <label>Catégorie de données</label>
+            <label>Data Category</label>
             <select id="categorySelect">
               <option value="0">🆔 Identité personnelle (PID)</option>
               <option value="1">💊 Données médicales (MD)</option>
@@ -319,7 +315,7 @@
           
           <button class="btn-primary" id="accessBtn" onclick="requestAccess()">
             <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>
-            Consulter le dossier
+            View Records
           </button>
         </div>
       </div>
@@ -332,10 +328,10 @@
 <div class="overlay" id="dataOverlay" onclick="closeModal('dataOverlay')">
   <div class="modal" onclick="event.stopPropagation()">
     <div class="modal-head">
-      <div><h3 id="modalTitle">Données du patient</h3><p id="modalSubtitle">Vérifié par blockchain</p></div>
+      <div><h3 id="modalTitle">Patient Data</h3><p id="modalSubtitle">Blockchain verified</p></div>
       <button class="modal-close" onclick="closeModal('dataOverlay')">✕</button>
     </div>
-    <div class="modal-body"><pre id="modalContent">Chargement…</pre></div>
+    <div class="modal-body"><pre id="modalContent">Loading…</pre></div>
     <div class="modal-foot">
       <span class="tx-hash" id="modalTxHash">—</span>
       <span class="decision-badge db-v" id="modalDecision">Visible</span>
@@ -343,18 +339,7 @@
   </div>
 </div>
 
-<!-- MODAL LOGS -->
-<div class="overlay" id="logsOverlay" onclick="closeModal('logsOverlay')">
-  <div class="modal" onclick="event.stopPropagation()">
-    <div class="modal-head">
-      <button class="modal-close" onclick="closeModal('logsOverlay')">✕</button>
-    </div>
-    <div class="modal-body" id="logsContent">Chargement…</div>
-    <div class="modal-foot" style="justify-content:flex-end;">
-      <button onclick="closeModal('logsOverlay')" class="btn-primary small">Fermer</button>
-    </div>
-  </div>
-</div>
+
 
 <div class="toast-container" id="toastContainer"></div>
 
@@ -367,11 +352,11 @@
   if (user.role !== 'HP') window.location.href = '/';
 
   document.addEventListener('DOMContentLoaded', () => {
-    const firstName = (user.full_name || 'Médecin').split(' ')[0];
+    const firstName = (user.full_name || 'Doctor').split(' ')[0];
     document.getElementById('topbarName').textContent  = firstName;
-    document.getElementById('sidebarName').textContent = user.full_name || 'Médecin';
+    document.getElementById('sidebarName').textContent = user.full_name || 'Doctor';
     document.getElementById('topbarDate').textContent  =
-      new Date().toLocaleDateString('fr-FR', {weekday:'long',day:'numeric',month:'long',year:'numeric'});
+      new Date().toLocaleDateString('en-GB', {weekday:'long',day:'numeric',month:'long',year:'numeric'});
     
     const initials = (user.full_name || 'D')
       .split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
@@ -381,16 +366,16 @@
   });
 
   // =========================================================
-  // CHARGER LES PATIENTS DU MÉDECIN
+  // LOAD DOCTOR'S PATIENTS
   // =========================================================
   async function loadMyPatients() {
     const el = document.getElementById('patientsList');
     if (!el) return;
     
-    el.innerHTML = '<div class="empty">Chargement des patients...</div>';
+    el.innerHTML = '<div class="empty">Loading patients...</div>';
     
     try {
-      // Simulation - remplacer par un vrai appel API
+      // Simulation - replace with real API call
       const mockPatients = [
         { id: 'P001', name: 'Jean Dupont', condition: 'Insuffisance cardiaque', lastVisit: '25/04/2025', initials: 'JD' },
         { id: 'P002', name: 'Marie Lambert', condition: 'Cancer du sein', lastVisit: '02/03/2025', initials: 'ML' },
@@ -401,7 +386,7 @@
       document.getElementById('statPending').textContent = '0';
       document.getElementById('statGranted').textContent = '47';
 
-      let html = '<table class="patients-table"><thead><tr><th>PATIENT</th><th>CONDITION</th><th>DERNIÈRE VISITE</th><th></th></tr></thead><tbody>';
+      let html = '<table class="patients-table"><thead><tr><th>PATIENT</th><th>CONDITION</th><th>LAST VISIT</th><th></th></tr></thead><tbody>';
       
       mockPatients.forEach(p => {
         html += `
@@ -420,22 +405,22 @@
       el.innerHTML = html;
 
     } catch(e) {
-      console.error('Erreur chargement patients:', e);
-      el.innerHTML = '<div class="empty">Erreur de chargement</div>';
+      console.error('Error loading patients:', e);
+      el.innerHTML = '<div class="empty">Loading error</div>';
     }
   }
 
   // =========================================================
-  // DEMANDE D'ACCÈS
+  // ACCESS REQUEST
   // =========================================================
   async function requestAccess() {
     const patientId = document.getElementById('patientIdInput').value.trim();
     const category  = parseInt(document.getElementById('categorySelect').value);
     const btn = document.getElementById('accessBtn');
     
-    if (!patientId) { toast('Veuillez saisir un ID patient', 'error'); return; }
+    if (!patientId) { toast('Please enter a patient ID', 'error'); return; }
     
-    btn.innerHTML = '<div class="spinner"></div> Vérification…';
+    btn.innerHTML = '<div class="spinner"></div> Verifying…';
     btn.disabled  = true;
     
     try {
@@ -444,20 +429,20 @@
       
       if (data.success && data.granted) {
         showDataModal(patientId, category, data);
-        toast('✅ Accès accordé', 'success');
+        toast('✅ Access granted', 'success');
       } else {
-        toast(data.error || data.message || 'Accès refusé', 'error');
+        toast(data.error || data.message || 'Access denied', 'error');
       }
     } catch(e) { 
-      toast('Erreur de connexion', 'error'); 
+      toast('Connection error', 'error'); 
     } finally {
-      btn.innerHTML = '<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>&nbsp;Consulter le dossier';
+      btn.innerHTML = '<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>&nbsp;View Records';
       btn.disabled = false;
     }
   }
 
   // =========================================================
-  // ACTION RAPIDE
+  // QUICK ACTION
   // =========================================================
   function quickAction(patientId, category) {
     document.getElementById('patientIdInput').value = patientId;
@@ -468,12 +453,12 @@
  
 
   // =========================================================
-  // FONCTIONS UTILITAIRES
+  // UTILITY FUNCTIONS
   // =========================================================
   function showDataModal(patientId, category, data) {
-    const catNames = ['Identité personnelle (PID)','Données médicales (MD)','Données financières (AFD)'];
+    const catNames = ['Personal Identity (PID)','Medical Data (MD)','Financial Data (AFD)'];
     document.getElementById('modalTitle').textContent    = `Patient ${patientId} — ${catNames[category]}`;
-    document.getElementById('modalSubtitle').textContent = `Décision: ${data.decision||'Visible'}`;
+    document.getElementById('modalSubtitle').textContent = `Decision: ${data.decision||'Visible'}`;
     document.getElementById('modalContent').textContent  = JSON.stringify(data.data, null, 2);
     document.getElementById('modalTxHash').textContent   = data.txHash ? `TX: ${data.txHash}` : '—';
     
@@ -504,8 +489,8 @@
   }
 
   function logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    localStorage.clear();
+    sessionStorage.clear();
     window.location.href = '/';
   }
 </script>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -168,8 +168,8 @@
   </div>
   <div class="sidebar-user">
     <div class="user-avatar" id="sidebarAvatar">--</div>
-    <div class="user-name" id="sidebarName">Chargement…</div>
-    <div class="user-role">Membre de la famille</div>
+    <div class="user-name" id="sidebarName">Loading…</div>
+    <div class="user-role">Family Member</div>
     <div class="user-badge">👪 Family Member</div>
   </div>
   <div class="sidebar-nav">
@@ -183,7 +183,7 @@
   <div class="sidebar-footer">
     <button class="logout-btn" onclick="logout()">
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-      Déconnexion
+      Sign out
     </button>
   </div>
 </nav>
@@ -192,11 +192,11 @@
 <div class="main">
   <div class="topbar">
     <div>
-      <h1>Bonjour, <span id="topbarName">Famille</span> 👋</h1>
-      <p>Portail Famille · Accès aux données de vos proches</p>
+      <h1>Hello, <span id="topbarName">Family</span> 👋</h1>
+      <p>Family Portal · Access to your loved ones' data</p>
     </div>
     <div class="topbar-right">
-      <div class="topbar-notif" title="Actualiser" onclick="loadMyPatients()">
+      <div class="topbar-notif" title="Refresh" onclick="loadMyPatients()">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
       </div>
       <div class="topbar-date" id="topbarDate"></div>
@@ -208,17 +208,17 @@
     <!-- BANNER -->
     <div class="banner">
       <div class="banner-text" style="position:relative;z-index:1;">
-        <h2>Bienvenue, <span id="bannerName">Famille</span> !</h2>
-        <p>Vous pouvez accéder aux dossiers médicaux des patients qui vous ont donné leur autorisation.</p>
+        <h2>Welcome, <span id="bannerName">Family</span> !</h2>
+        <p>You can access medical records of patients who have granted you authorization.</p>
       </div>
       <div class="banner-chips" style="flex-shrink:0;">
         <div class="bchip">
           <div class="bv" id="statAccess">—</div>
-          <div class="bl">Accès OK</div>
+          <div class="bl">Access OK</div>
         </div>
         <div class="bchip">
           <div class="bv" id="statDenied">—</div>
-          <div class="bl">Refusés</div>
+          <div class="bl">Denied</div>
         </div>
         <div class="bchip">
           <div class="bv" id="statTotal">—</div>
@@ -231,15 +231,15 @@
     <div class="access-card">
       <div class="access-card-title">
         <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>
-        Accéder aux données d'un patient
+        Access a patient's data
       </div>
       <div class="aform">
         <div class="frow">
-          <label>👤 ID du patient</label>
-          <input type="text" id="accessPatientId" placeholder="ex: P001" autocomplete="off"/>
+          <label>👤 Patient ID</label>
+          <input type="text" id="accessPatientId" placeholder="e.g. P001" autocomplete="off"/>
         </div>
         <div class="frow">
-          <label>📂 Catégorie de données</label>
+          <label>📂 Data Category</label>
           <select id="accessCategory">
             <option value="0">🆔 Identité personnelle (PID)</option>
             <option value="1">💊 Données médicales (MD)</option>
@@ -248,12 +248,12 @@
         </div>
         <button class="btn-access" id="btnAccess" onclick="accessPatientData()">
           <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>
-          Accéder
+          Access
         </button>
       </div>
       <div class="access-note">
         <span style="font-size:1rem;flex-shrink:0;">ℹ️</span>
-        <span><strong>Accès contrôlé par le patient :</strong> Vous ne pouvez consulter que les dossiers des patients qui vous ont explicitement autorisé.</span>
+        <span><strong>Patient-controlled access:</strong> You can only view records of patients who have explicitly authorized you.</span>
       </div>
     </div>
 
@@ -261,20 +261,20 @@
     <div class="card" style="width:100%;">
       <div class="card-header">
         <div>
-          <h3>✅ Patients autorisés</h3>
-          <div class="ch-sub">Patients qui vous ont donné accès</div>
+          <h3>✅ Authorized Patients</h3>
+          <div class="ch-sub">Patients who granted you access</div>
         </div>
-        <button class="btn-refresh" onclick="loadMyPatients()">
-          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          Actualiser
-        </button>
+<button class="btn-refresh" onclick="loadMyPatients()">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Refresh
+          </button>
       </div>
       <div class="card-body" id="authorizedPatients">
         <div class="loader"></div>
       </div>
       <div class="card-footer">
         <p style="font-size:.75rem;color:var(--muted);text-align:center;">
-          Seuls les patients avec un statut "approuvé" apparaissent ici.
+          Only patients with "approved" status appear here.
         </p>
       </div>
     </div>
@@ -287,13 +287,13 @@
   <div class="modal" onclick="event.stopPropagation()">
     <div class="modal-head">
       <div>
-        <h3 id="modalTitle">Données du patient</h3>
-        <p id="modalSubtitle">Vérifié par blockchain</p>
+        <h3 id="modalTitle">Patient Data</h3>
+        <p id="modalSubtitle">Blockchain verified</p>
       </div>
       <button class="modal-close" onclick="closeModal('dataOverlay')">✕</button>
     </div>
     <div class="modal-body">
-      <pre id="modalContent">Chargement…</pre>
+      <pre id="modalContent">Loading…</pre>
     </div>
     <div class="modal-foot">
       <span class="tx-hash" id="modalTxHash">—</span>
@@ -307,39 +307,25 @@
   <div class="modal" onclick="event.stopPropagation()">
     <div class="modal-head">
       <div>
-        <h3 id="denyTitle">Accès refusé</h3>
-        <p>Permission non accordée</p>
+        <h3 id="denyTitle">Access Denied</h3>
+        <p>Permission not granted</p>
       </div>
       <button class="modal-close" onclick="closeModal('denyOverlay')">✕</button>
     </div>
     <div class="modal-body">
       <div class="no-perm">
         <div class="np-icon">🔒</div>
-        <h4>Vous n'êtes pas autorisé</h4>
-        <p id="denyMessage">Le patient ne vous a pas encore accordé l'accès à ces données.</p>
+        <h4>You are not authorized</h4>
+        <p id="denyMessage">The patient has not yet granted you access to this data.</p>
       </div>
     </div>
     <div class="modal-foot" style="justify-content:flex-end;">
-      <button onclick="closeModal('denyOverlay')" style="padding:8px 20px;background:var(--navy);color:#fff;border:none;border-radius:var(--r-sm);font-size:.85rem;font-weight:600;cursor:pointer;">Fermer</button>
+      <button onclick="closeModal('denyOverlay')" style="padding:8px 20px;background:var(--navy);color:#fff;border:none;border-radius:var(--r-sm);font-size:.85rem;font-weight:600;cursor:pointer;">Close</button>
     </div>
   </div>
 </div>
 
-<!-- MODAL LOGS -->
-<div class="overlay" id="logsOverlay" onclick="closeModal('logsOverlay')">
-  <div class="modal" onclick="event.stopPropagation()">
-    <div class="modal-head">
-      
-      <button class="modal-close" onclick="closeModal('logsOverlay')">✕</button>
-    </div>
-    <div class="modal-body" id="logsContent">
-      <div class="loader"></div>
-    </div>
-    <div class="modal-foot" style="justify-content:flex-end;">
-      <button onclick="closeModal('logsOverlay')" style="padding:8px 20px;background:var(--navy);color:#fff;border:none;border-radius:var(--r-sm);font-size:.85rem;font-weight:600;cursor:pointer;">Fermer</button>
-    </div>
-  </div>
-</div>
+
 
 <div class="toast-container" id="toastContainer"></div>
 
@@ -348,17 +334,17 @@
   const token   = localStorage.getItem('token');
   const user    = JSON.parse(localStorage.getItem('user') || '{}');
 
-  // Vérification auth + rôle
+  // Auth + role check
   if (!token) { window.location.href = '/'; }
   if (user.role && user.role !== 'PF') { window.location.href = '/'; }
 
   // ─────────────────────────────────────────────────────
   document.addEventListener('DOMContentLoaded', () => {
-    const firstName = (user.full_name || 'Famille').split(' ')[0];
+    const firstName = (user.full_name || 'Family').split(' ')[0];
     document.getElementById('topbarName').textContent   = firstName;
     document.getElementById('bannerName').textContent   = firstName;
-    document.getElementById('sidebarName').textContent  = user.full_name || 'Famille';
-    document.getElementById('topbarDate').textContent   = new Date().toLocaleDateString('fr-FR', {
+    document.getElementById('sidebarName').textContent  = user.full_name || 'Family';
+    document.getElementById('topbarDate').textContent   = new Date().toLocaleDateString('en-GB', {
       weekday:'long', day:'numeric', month:'long'
     });
     const initials = (user.full_name || 'F').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
@@ -368,7 +354,7 @@
   });
 
   // =========================================================
-  // CHARGER LES PATIENTS AUTORISÉS
+  // LOAD AUTHORIZED PATIENTS
   // =========================================================
   async function loadMyPatients() {
     const el = document.getElementById('authorizedPatients');
@@ -382,18 +368,18 @@
       });
       
       if (!response.ok) {
-        throw new Error(`Erreur HTTP: ${response.status}`);
+        throw new Error(`HTTP Error: ${response.status}`);
       }
       
       const data = await response.json();
       
       if (!data.success) {
-        throw new Error(data.error || 'Erreur inconnue');
+        throw new Error(data.error || 'Unknown error');
       }
       
-      const patients = data.patients || [];
+      const patients = data.data || [];
 
-      // Mettre à jour les statistiques (simulées)
+      // Update statistics (simulated)
       document.getElementById('statAccess').textContent = patients.length;
       document.getElementById('statDenied').textContent = '0';
       document.getElementById('statTotal').textContent = patients.length;
@@ -402,8 +388,8 @@
         el.innerHTML = `
           <div class="empty">
             <div style="font-size:2rem;margin-bottom:8px;">👤</div>
-            <p>Aucun patient ne vous a encore autorisé.</p>
-            <p style="margin-top:6px;">Demandez à vos proches de vous ajouter depuis leur tableau de bord.</p>
+            <p>No patient has authorized you yet.</p>
+            <p style="margin-top:6px;">Ask your loved ones to add you from their dashboard.</p>
           </div>`;
         return;
       }
@@ -415,12 +401,12 @@
             <div class="p-avatar">${(p.name || p.id).substring(0,2).toUpperCase()}</div>
             <div class="p-info">
               <div class="p-name">${p.name || `Patient ${p.id}`}</div>
-              <div class="p-id">ID: ${p.id} · ${p.relationship || 'Famille'}</div>
+              <div class="p-id">ID: ${p.id} · ${p.relationship || 'Family'}</div>
               <div class="p-cats">
-                <span class="p-cat" style="background:var(--green-light);color:var(--green);">✅ Approuvé</span>
+                <span class="p-cat" style="background:var(--green-light);color:var(--green);">✅ Approved</span>
               </div>
             </div>
-            <button class="p-btn" onclick="accessPatientData('${p.id}')">Accéder</button>
+            <button class="p-btn" onclick="accessPatientData('${p.id}')">Access</button>
           </div>`;
       });
       html += '</div>';
@@ -428,42 +414,42 @@
       el.innerHTML = html;
 
     } catch(e) {
-      console.error('❌ Erreur chargement patients:', e);
+      console.error('❌ Error loading patients:', e);
       el.innerHTML = `
         <div class="empty">
-          <p style="color:var(--red);">Impossible de charger la liste</p>
+          <p style="color:var(--red);">Unable to load list</p>
           <p style="font-size:.7rem;">${e.message}</p>
         </div>`;
     }
   }
 
   // =========================================================
-  // ACCÈS AUX DONNÉES
+  // DATA ACCESS
   // =========================================================
   async function accessPatientData(prePatientId = null) {
     const patientId = prePatientId || document.getElementById('accessPatientId').value.trim();
     const category  = parseInt(document.getElementById('accessCategory').value);
 
-    if (!patientId) { toast('Veuillez saisir un ID patient', 'error'); return; }
+    if (!patientId) { toast('Please enter a patient ID', 'error'); return; }
 
     const btn = document.getElementById('btnAccess');
-    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Vérification…'; }
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Verifying…'; }
 
     try {
       const res  = await apiFetch('/blockchain/access-request', 'POST', { patientId, category });
       const data = await res.json();
 
-      // Vérifier si c'est une erreur de permission
+      // Check if it's a permission error
       if (data.error === 'ACCESS_DENIED') {
-        document.getElementById('denyTitle').textContent = `Accès refusé — Patient ${patientId}`;
+        document.getElementById('denyTitle').textContent = `Access denied — Patient ${patientId}`;
         document.getElementById('denyMessage').textContent = 
-          data.message || 'Vous n\'avez pas la permission d\'accéder aux données de ce patient.';
+          data.message || 'You do not have permission to access this patient\'s data.';
         openModal('denyOverlay');
-        toast('🔒 Accès non autorisé', 'error');
+        toast('🔒 Access denied', 'error');
         
         if (btn) { 
           btn.disabled = false; 
-          btn.innerHTML = '<svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg> Accéder'; 
+          btn.innerHTML = '<svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg> Access'; 
         }
         return;
       }
@@ -471,120 +457,42 @@
       const granted = data.success === true && (data.granted === true || data.data != null);
 
       if (granted) {
-        const catNames = ['Identité personnelle (PID)', 'Données médicales (MD)', 'Données financières (AFD)'];
+        const catNames = ['Personal Identity (PID)', 'Medical Data (MD)', 'Financial Data (AFD)'];
         document.getElementById('modalTitle').textContent    = `Patient ${patientId} — ${catNames[category]}`;
-        document.getElementById('modalSubtitle').textContent = `Décision : ${data.decision || 'Visible'}`;
+        document.getElementById('modalSubtitle').textContent = `Decision: ${data.decision || 'Visible'}`;
         document.getElementById('modalContent').textContent  = JSON.stringify(data.data, null, 2);
         document.getElementById('modalTxHash').textContent   = data.txHash ? `TX: ${data.txHash}` : '—';
 
         const badge = document.getElementById('modalDecision');
-        badge.textContent  = data.decision || 'Autorisé';
+        badge.textContent  = data.decision || 'Authorized';
         badge.className    = 'db-badge ' + (
           (data.decision||'').toLowerCase().includes('pseudo') ? 'db-pseudo' : 'db-ok'
         );
 
         openModal('dataOverlay');
-        toast('✅ Accès accordé', 'success');
+        toast('✅ Access granted', 'success');
 
       } else {
-        const msg = data.message || data.error || `Le patient ${patientId} ne vous a pas autorisé.`;
-        document.getElementById('denyTitle').textContent  = `Accès refusé — Patient ${patientId}`;
+        const msg = data.message || data.error || `Patient ${patientId} has not authorized you.`;
+        document.getElementById('denyTitle').textContent  = `Access denied — Patient ${patientId}`;
         document.getElementById('denyMessage').textContent = msg;
         openModal('denyOverlay');
-        toast('🔒 Accès non autorisé', 'error');
+        toast('🔒 Access denied', 'error');
       }
 
     } catch(e) {
-      console.error('Erreur accès:', e);
-      toast('Erreur de connexion au serveur', 'error');
+      console.error('Access error:', e);
+      toast('Server connection error', 'error');
     } finally {
       if (btn) { 
         btn.disabled = false; 
-        btn.innerHTML = '<svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg> Accéder'; 
+        btn.innerHTML = '<svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg> Access'; 
       }
     }
   }
 
   // =========================================================
-  // VOIR TOUT L'HISTORIQUE
-  // =========================================================
-  async function viewAuditLog() {
-    openModal('logsOverlay');
-    const el = document.getElementById('logsContent');
-    if (!el) return;
-    
-    el.innerHTML = '<div class="loader"></div>';
-
-    try {
-      const response = await fetch(`${API_URL}/blockchain/logs`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      
-      const data = await response.json();
-      
-      if (!data.success) {
-        throw new Error(data.error || 'Erreur inconnue');
-      }
-
-      let logs = data.logs || [];
-
-      // Filtrer pour l'utilisateur PF
-      if (user.role === 'PF') {
-        if (user.blockchain_address) {
-          logs = logs.filter(log => 
-            log.requester && log.requester.toLowerCase() === user.blockchain_address.toLowerCase()
-          );
-        } else {
-          logs = logs.filter(log => log.role && log.role.includes('PF'));
-        }
-      }
-
-      if (logs.length === 0) {
-        el.innerHTML = '<div class="empty">Aucun historique trouvé</div>';
-        return;
-      }
-
-      let html = '';
-      logs.forEach(log => {
-        const isGranted = log.granted === true || log.granted === 1 || log.granted === 'true';
-        
-        html += `
-          <div style="display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--line);">
-            <div style="width:8px; height:8px; border-radius:50%; 
-                        background:${isGranted ? 'var(--green)' : 'var(--red)'}; 
-                        margin-top:5px; flex-shrink:0;"></div>
-            <div style="flex:1;">
-              <div style="font-size:.82rem; font-weight:500; color:var(--navy);">
-                Patient ${log.patientId || '?'} · ${log.category || 'N/A'}
-              </div>
-              <div style="font-size:.72rem; color:var(--muted); margin-top:2px;">
-                ${log.timestamp || '—'} · ${log.decision || '—'}
-              </div>
-              ${log.requester ? 
-                `<div style="font-family:monospace; font-size:.63rem; color:var(--muted);">
-                  ${log.requester.substring(0,10)}...${log.requester.substring(38)}
-                 </div>` 
-                : ''}
-            </div>
-            <span style="font-size:.68rem; font-weight:700; padding:2px 9px; 
-                        border-radius:10px; background:${isGranted ? 'var(--green-light)' : 'var(--red-light)'}; 
-                        color:${isGranted ? 'var(--green)' : 'var(--red)'}; flex-shrink:0;">
-              ${isGranted ? 'Autorisé' : 'Refusé'}
-            </span>
-          </div>
-        `;
-      });
-      
-      el.innerHTML = html;
-
-    } catch(e) {
-      console.error('Erreur logs:', e);
-      el.innerHTML = '<div class="empty">Erreur de chargement</div>';
-    }
-  }
-
-  // =========================================================
-  // UTILITAIRES
+  // UTILITIES
   // =========================================================
   function apiFetch(path, method = 'GET', body = null) {
     const opts = {
@@ -611,8 +519,8 @@
   }
 
   function logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    localStorage.clear();
+    sessionStorage.clear();
     window.location.href = '/';
   }
 </script>

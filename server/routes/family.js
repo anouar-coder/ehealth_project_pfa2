@@ -2,29 +2,33 @@
 const express = require('express');
 const db = require('../config/database');
 const auth = require('../middleware/auth');
+const logger = require('../utils/logger');
+const { ROLES, STATUS, PAGINATION } = require('../utils/constants');
+const { schemas } = require('../utils/validation');
+const { validateBody, validateQuery } = require('../middleware/validate');
+const { 
+    getPatientByUserId, 
+    getUserByEmail, 
+    getFamilyRelationship,
+    createNotification,
+    parsePagination
+} = require('../utils/helpers');
 
 const router = express.Router();
 
-// ===========================================
-// GET MY FAMILY MEMBERS (for patient)
-// ===========================================
 router.get('/my', auth.verifyToken, async (req, res) => {
     try {
-        console.log('📋 Fetching family members for user:', req.user.id);
-        
-        if (req.user.role !== 'PA') {
+        if (req.user.role !== ROLES.PA) {
             return res.status(403).json({ error: 'Only patients can view family members' });
         }
 
-        const patient = await db.get(
-            'SELECT patient_id FROM patients WHERE user_id = ?',
-            [req.user.id]
-        );
-
+        const patient = await getPatientByUserId(req.user.id);
         if (!patient) {
-            console.log('❌ Patient not found for user:', req.user.id);
             return res.status(404).json({ error: 'Patient not found' });
         }
+
+        const { page, limit, offset } = parsePagination(req.query);
+        const { page: _, limit: __, offset: ___, ...paginationDefaults } = { page: 1, limit: PAGINATION.DEFAULT_LIMIT, offset: 0 };
 
         const members = await db.all(
             `SELECT fr.*, u.full_name, u.email
@@ -38,27 +42,37 @@ router.get('/my', auth.verifyToken, async (req, res) => {
                     WHEN 'revoked' THEN 3
                     ELSE 4
                 END,
-                fr.created_at DESC`,
+                fr.created_at DESC
+             LIMIT ? OFFSET ?`,
+            [patient.patient_id, limit, offset]
+        );
+
+        const countResult = await db.get(
+            'SELECT COUNT(*) as total FROM family_relationships WHERE patient_id = ?',
             [patient.patient_id]
         );
 
-        console.log(`✅ Found ${members.length} family members`);
-        res.json({ success: true, members: members || [] });
+        res.json({ 
+            success: true, 
+            data: members || [],
+            members: members || [],
+            pagination: {
+                page,
+                limit,
+                total: countResult.total,
+                totalPages: Math.ceil(countResult.total / limit)
+            }
+        });
 
     } catch (error) {
-        console.error('Error loading family members:', error);
+        logger.error('Family', 'Failed to load members', { error: error.message });
         res.status(500).json({ error: 'Failed to load family members' });
     }
 });
 
-// ===========================================
-// GET APPROVED PATIENTS FOR FAMILY MEMBER
-// ===========================================
 router.get('/approved-patients', auth.verifyToken, async (req, res) => {
     try {
-        console.log('📋 Fetching approved patients for family member:', req.user.id);
-        
-        if (req.user.role !== 'PF') {
+        if (req.user.role !== ROLES.PF) {
             return res.status(403).json({ error: 'Access denied - family members only' });
         }
 
@@ -72,68 +86,52 @@ router.get('/approved-patients', auth.verifyToken, async (req, res) => {
                 p.full_name as patient_name
              FROM family_relationships fr
              JOIN patients p ON fr.patient_id = p.patient_id
-             WHERE fr.family_member_id = ? AND fr.status = 'approved'
+             WHERE fr.family_member_id = ? AND fr.status = ?
              ORDER BY fr.created_at DESC`,
-            [req.user.id]
+            [req.user.id, STATUS.APPROVED]
         );
 
-        console.log(`✅ Found ${relations.length} approved patients`);
+        const patientsData = relations.map(r => ({
+                id: r.patient_id,
+                name: r.patient_name || `Patient ${r.patient_id}`,
+                relationship: r.relationship || 'Family',
+                status: r.status,
+                createdAt: r.created_at
+            }));
 
         res.json({ 
             success: true, 
-            patients: relations.map(r => ({
-                id: r.patient_id,
-                name: r.patient_name || `Patient ${r.patient_id}`,
-                relationship: r.relationship || 'Famille',
-                status: r.status,
-                createdAt: r.created_at
-            }))
+            data: patientsData,
+            patients: patientsData
         });
 
     } catch (error) {
-        console.error('Error loading approved patients:', error);
+        logger.error('Family', 'Failed to load patients', { error: error.message });
         res.status(500).json({ error: 'Failed to load patients' });
     }
 });
 
-// ===========================================
-// ADD FAMILY MEMBER
-// ===========================================
-router.post('/add', auth.verifyToken, async (req, res) => {
+router.post('/add', auth.verifyToken, validateBody(schemas.familyAddRequest), async (req, res) => {
     try {
-        const { email, relationship, category, note } = req.body;
+        const { email, relationship, note } = req.validatedBody;
 
-        console.log('📝 Adding family member:', { email, relationship, category });
-
-        if (req.user.role !== 'PA') {
+        if (req.user.role !== ROLES.PA) {
             return res.status(403).json({ error: 'Only patients can add family members' });
         }
 
-        const patient = await db.get(
-            'SELECT patient_id FROM patients WHERE user_id = ?',
-            [req.user.id]
-        );
-
+        const patient = await getPatientByUserId(req.user.id);
         if (!patient) {
             return res.status(404).json({ error: 'Patient record not found' });
         }
 
-        const familyMember = await db.get(
-            'SELECT id, full_name FROM users WHERE email = ? AND role = "PF"',
-            [email]
-        );
-
-        if (!familyMember) {
+        const familyMember = await getUserByEmail(email);
+        if (!familyMember || familyMember.role !== ROLES.PF) {
             return res.status(404).json({ 
                 error: 'Family member not found. Make sure they are registered with role PF.' 
             });
         }
 
-        const existing = await db.get(
-            'SELECT * FROM family_relationships WHERE patient_id = ? AND family_member_id = ?',
-            [patient.patient_id, familyMember.id]
-        );
-
+        const existing = await getFamilyRelationship(patient.patient_id, familyMember.id);
         if (existing) {
             return res.status(400).json({ error: 'Relationship already exists' });
         }
@@ -141,46 +139,42 @@ router.post('/add', auth.verifyToken, async (req, res) => {
         await db.run(
             `INSERT INTO family_relationships 
              (patient_id, family_member_id, relationship, status, note, created_at)
-             VALUES (?, ?, ?, 'pending', ?, CURRENT_TIMESTAMP)`,
-            [patient.patient_id, familyMember.id, relationship, note || null]
+             VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
+            [patient.patient_id, familyMember.id, relationship, STATUS.PENDING, note || null]
         );
 
-        await db.run(
-            `INSERT INTO notifications (user_id, message, type) VALUES (?, ?, ?)`,
-            [familyMember.id, `You have been added as a family member (${relationship}) for patient ${patient.patient_id}. Waiting for approval.`, 'family_pending']
+        await createNotification(
+            familyMember.id, 
+            `You have been added as a family member (${relationship}) for patient ${patient.patient_id}. Waiting for approval.`, 
+            'family_pending'
         );
 
-        res.json({ success: true, message: 'Family member added. Waiting for your approval.' });
+        logger.info('Family', 'Member added', { patientId: patient.patient_id, familyMemberId: familyMember.id });
+
+        res.status(201).json({ success: true, message: 'Family member added. Waiting for approval.' });
 
     } catch (error) {
-        console.error('Error adding family member:', error);
+        logger.error('Family', 'Failed to add member', { error: error.message });
         res.status(500).json({ error: 'Failed to add family member' });
     }
 });
 
-// ===========================================
-// APPROVE FAMILY MEMBER
-// ===========================================
 router.put('/approve/:id', auth.verifyToken, async (req, res) => {
     try {
         const { id } = req.params;
 
-        if (req.user.role !== 'PA') {
+        if (req.user.role !== ROLES.PA) {
             return res.status(403).json({ error: 'Access denied' });
         }
 
-        const patient = await db.get(
-            'SELECT patient_id FROM patients WHERE user_id = ?',
-            [req.user.id]
-        );
-
+        const patient = await getPatientByUserId(req.user.id);
         if (!patient) {
             return res.status(404).json({ error: 'Patient not found' });
         }
 
         const result = await db.run(
-            'UPDATE family_relationships SET status = "approved" WHERE id = ? AND patient_id = ?',
-            [id, patient.patient_id]
+            'UPDATE family_relationships SET status = ? WHERE id = ? AND patient_id = ?',
+            [STATUS.APPROVED, id, patient.patient_id]
         );
 
         if (result.changes === 0) {
@@ -196,43 +190,39 @@ router.put('/approve/:id', auth.verifyToken, async (req, res) => {
         );
 
         if (relationship) {
-            await db.run(
-                `INSERT INTO notifications (user_id, message, type) VALUES (?, ?, ?)`,
-                [relationship.user_id, `Your access to patient ${patient.patient_id} has been approved`, 'family_approved']
+            await createNotification(
+                relationship.user_id, 
+                `Your access to patient ${patient.patient_id} has been approved`, 
+                'family_approved'
             );
         }
+
+        logger.info('Family', 'Member approved', { id, patientId: patient.patient_id });
 
         res.json({ success: true, message: 'Family member approved successfully' });
 
     } catch (error) {
-        console.error('Error approving family member:', error);
+        logger.error('Family', 'Failed to approve member', { error: error.message });
         res.status(500).json({ error: 'Failed to approve family member' });
     }
 });
 
-// ===========================================
-// REVOKE FAMILY ACCESS
-// ===========================================
 router.delete('/revoke/:id', auth.verifyToken, async (req, res) => {
     try {
         const { id } = req.params;
 
-        if (req.user.role !== 'PA') {
+        if (req.user.role !== ROLES.PA) {
             return res.status(403).json({ error: 'Access denied' });
         }
 
-        const patient = await db.get(
-            'SELECT patient_id FROM patients WHERE user_id = ?',
-            [req.user.id]
-        );
-
+        const patient = await getPatientByUserId(req.user.id);
         if (!patient) {
             return res.status(404).json({ error: 'Patient not found' });
         }
 
         const result = await db.run(
-            'UPDATE family_relationships SET status = "revoked" WHERE id = ? AND patient_id = ?',
-            [id, patient.patient_id]
+            'UPDATE family_relationships SET status = ? WHERE id = ? AND patient_id = ?',
+            [STATUS.REVOKED, id, patient.patient_id]
         );
 
         if (result.changes === 0) {
@@ -248,16 +238,19 @@ router.delete('/revoke/:id', auth.verifyToken, async (req, res) => {
         );
 
         if (relationship) {
-            await db.run(
-                `INSERT INTO notifications (user_id, message, type) VALUES (?, ?, ?)`,
-                [relationship.user_id, `Your access to patient ${patient.patient_id} has been revoked`, 'family_revoked']
+            await createNotification(
+                relationship.user_id, 
+                `Your access to patient ${patient.patient_id} has been revoked`, 
+                'family_revoked'
             );
         }
+
+        logger.info('Family', 'Access revoked', { id, patientId: patient.patient_id });
 
         res.json({ success: true, message: 'Access revoked successfully' });
 
     } catch (error) {
-        console.error('Error revoking access:', error);
+        logger.error('Family', 'Failed to revoke access', { error: error.message });
         res.status(500).json({ error: 'Failed to revoke access' });
     }
 });

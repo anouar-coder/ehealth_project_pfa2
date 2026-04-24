@@ -1,0 +1,4 @@
+# server/.env should never be committed
+.env
+.env.local
+.env.*.local

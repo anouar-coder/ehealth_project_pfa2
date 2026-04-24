@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -208,8 +208,8 @@
   </div>
   <div class="sidebar-user">
     <div class="user-avatar" id="sidebarAvatar">--</div>
-    <div class="user-name" id="sidebarName">Chargement…</div>
-    <div class="user-role">Système Légal</div>
+    <div class="user-name" id="sidebarName">Loading…</div>
+    <div class="user-role">Legal System</div>
     <div class="user-badge">⚖️ Legal System</div>
   </div>
   <div class="sidebar-nav">
@@ -220,19 +220,19 @@
     </a>
     <a class="nav-item" onclick="loadLegalRequests()">
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-      Demandes
+      Requests
     </a>
   </div>
   <div class="sidebar-footer">
-    <button class="logout-btn" onclick="logout()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg> Déconnexion</button>
+    <button class="logout-btn" onclick="logout()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg> Sign out</button>
   </div>
 </nav>
 
 <div class="main">
   <div class="topbar">
     <div>
-      <h1>Bienvenue, <span id="topbarName">Système Légal</span></h1>
-      <p>Portail Légal · Demandes d'accès judiciaires</p>
+      <h1>Welcome, <span id="topbarName">Legal System</span></h1>
+      <p>Legal Portal · Judicial access requests</p>
     </div>
     <div class="topbar-right">
       <div class="topbar-notif" onclick="loadLegalRequests()">
@@ -247,35 +247,35 @@
 
     <div class="banner">
       <div class="banner-text">
-        <h2>Demandes d'accès légal</h2>
-        <p>Soumettez une demande d'accès à un patient. Le patient sera notifié et devra approuver ou refuser votre demande.</p>
+        <h2>Legal Access Requests</h2>
+        <p>Submit an access request for a patient. The patient will be notified and must approve or deny your request.</p>
       </div>
       <div class="banner-stats">
         <div class="vital-chip alert">
-          <div class="v-label">Demandes en attente</div>
+          <div class="v-label">Pending Requests</div>
           <div class="v-value" id="statPending">0</div>
         </div>
         <div class="vital-chip">
-          <div class="v-label">Approuvées</div>
+          <div class="v-label">Approved</div>
           <div class="v-value" id="statApproved">0</div>
         </div>
         <div class="vital-chip">
-          <div class="v-label">Refusées</div>
+          <div class="v-label">Denied</div>
           <div class="v-value" id="statRejected">0</div>
         </div>
       </div>
     </div>
 
-    <div class="section-title"><span></span> Actions rapides</div>
+    <div class="section-title"><span></span> Quick Actions</div>
     <div class="quick-grid">
       <div class="quick-card" onclick="showRequestForm()">
         <div class="qc-icon amber"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 10h11M9 21V3M3 21h18M9 3h6a2 2 0 012 2v2M15 10v11"/></svg></div>
-        <div><div class="qc-label">Nouvelle demande</div><div class="qc-sub">Soumettre une demande d'accès</div></div>
+        <div><div class="qc-label">New Request</div><div class="qc-sub">Submit an access request</div></div>
         <div class="qc-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></div>
       </div>
       <div class="quick-card" onclick="loadLegalRequests()">
         <div class="qc-icon teal"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></div>
-        <div><div class="qc-label">Actualiser</div><div class="qc-sub">Voir les dernières demandes</div></div>
+        <div><div class="qc-label">Refresh</div><div class="qc-sub">View latest requests</div></div>
         <div class="qc-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></div>
       </div>
     </div>
@@ -284,45 +284,45 @@
     <div class="card" id="requestFormCard" style="display:none;">
       <div class="card-header">
         <div>
-          <h3>⚖️ Nouvelle demande d'accès légal</h3>
-          <div class="ch-sub">Remplissez les informations pour soumettre une demande</div>
+          <h3>⚖️ New Legal Access Request</h3>
+          <div class="ch-sub">Fill in the information to submit a request</div>
         </div>
-        <button class="btn-refresh" onclick="hideRequestForm()">✕ Fermer</button>
+        <button class="btn-refresh" onclick="hideRequestForm()">✕ Close</button>
       </div>
       <div class="card-body">
         <div class="legal-request-form">
           <div class="form-row">
-            <label>ID du patient *</label>
-            <input type="text" id="requestPatientId" placeholder="ex: P001" value="P001"/>
+            <label>Patient ID *</label>
+            <input type="text" id="requestPatientId" placeholder="e.g. P001" value="P001"/>
           </div>
           <div class="form-row">
-            <label>Numéro d'affaire *</label>
-            <input type="text" id="requestCaseNumber" placeholder="ex: 2025-123"/>
+            <label>Case Number *</label>
+            <input type="text" id="requestCaseNumber" placeholder="e.g. 2025-123"/>
           </div>
           <div class="form-row">
-            <label>Nom du juge *</label>
-            <input type="text" id="requestJudgeName" placeholder="ex: Hon. Smith"/>
+            <label>Judge Name *</label>
+            <input type="text" id="requestJudgeName" placeholder="e.g. Hon. Smith"/>
           </div>
           <div class="form-row">
-            <label>Tribunal *</label>
-            <input type="text" id="requestCourtName" placeholder="ex: Tribunal de Paris"/>
+            <label>Court *</label>
+            <input type="text" id="requestCourtName" placeholder="e.g. Paris Court"/>
           </div>
           <div class="form-row">
-            <label>Catégorie de données</label>
+            <label>Data Category</label>
             <select id="requestCategory">
-              <option value="0">🆔 Identité personnelle (PID)</option>
-              <option value="1">💊 Données médicales (MD)</option>
-              <option value="2">💰 Données financières (AFD)</option>
-              <option value="3">🔓 Toutes les données</option>
+              <option value="0">🆔 Personal Identity (PID)</option>
+              <option value="1">💊 Medical Data (MD)</option>
+              <option value="2">💰 Financial Data (AFD)</option>
+              <option value="3">🔓 All Data</option>
             </select>
           </div>
           <div class="form-row">
-            <label>Motif de la demande *</label>
-            <textarea id="requestReason" rows="3" placeholder="Expliquez le motif de cette demande légale..."></textarea>
+            <label>Reason for Request *</label>
+            <textarea id="requestReason" rows="3" placeholder="Explain the reason for this legal request..."></textarea>
           </div>
           <button class="btn-primary" onclick="submitLegalRequest()">
             <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 4v16m8-8H4"/></svg>
-            Soumettre la demande
+            Submit Request
           </button>
         </div>
       </div>
@@ -332,16 +332,16 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <h3>📋 Mes demandes d'accès</h3>
-          <div class="ch-sub">Historique des demandes soumises</div>
+          <h3>📋 My Access Requests</h3>
+          <div class="ch-sub">History of submitted requests</div>
         </div>
-        <button class="btn-refresh" onclick="loadLegalRequests()">
-          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          Actualiser
-        </button>
+<button class="btn-refresh" onclick="loadLegalRequests()">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Refresh
+          </button>
       </div>
       <div class="card-body" id="legalRequestsList">
-        <div class="empty">Chargement des demandes...</div>
+        <div class="empty">Loading requests...</div>
       </div>
     </div>
 
@@ -349,16 +349,16 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <h3>✅ Patients avec accès approuvé</h3>
-          <div class="ch-sub">Patients ayant approuvé votre demande</div>
+          <h3>✅ Patients with Approved Access</h3>
+          <div class="ch-sub">Patients who approved your request</div>
         </div>
-        <button class="btn-refresh" onclick="loadApprovedPatients()">
-          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          Actualiser
-        </button>
+<button class="btn-refresh" onclick="loadApprovedPatients()">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Refresh
+          </button>
       </div>
       <div class="card-body" id="approvedPatientsList">
-        <div class="empty">Chargement des patients approuvés...</div>
+        <div class="empty">Loading approved patients...</div>
       </div>
     </div>
 
@@ -369,10 +369,10 @@
 <div class="overlay" id="dataOverlay" onclick="closeModal('dataOverlay')">
   <div class="modal" onclick="event.stopPropagation()">
     <div class="modal-head">
-      <div><h3 id="modalTitle">Données du patient</h3><p id="modalSubtitle">Vérifié par blockchain</p></div>
+      <div><h3 id="modalTitle">Patient Data</h3><p id="modalSubtitle">Blockchain verified</p></div>
       <button class="modal-close" onclick="closeModal('dataOverlay')">✕</button>
     </div>
-    <div class="modal-body"><pre id="modalContent">Chargement…</pre></div>
+    <div class="modal-body"><pre id="modalContent">Loading…</pre></div>
     <div class="modal-foot">
       <span class="tx-hash" id="modalTxHash">—</span>
       <span class="decision-badge db-v" id="modalDecision">Visible</span>
@@ -389,7 +389,7 @@
     </div>
     <div class="modal-body" id="customModalBody"></div>
     <div class="modal-foot" style="justify-content:flex-end;">
-      <button onclick="closeModal('customOverlay')" class="btn-primary small">Fermer</button>
+      <button onclick="closeModal('customOverlay')" class="btn-primary small">Close</button>
     </div>
   </div>
 </div>
@@ -405,11 +405,11 @@
   if (user.role !== 'LS') window.location.href = '/';
 
   document.addEventListener('DOMContentLoaded', () => {
-    const firstName = (user.full_name || 'Système Légal').split(' ')[0];
+    const firstName = (user.full_name || 'Legal System').split(' ')[0];
     document.getElementById('topbarName').textContent  = firstName;
-    document.getElementById('sidebarName').textContent = user.full_name || 'Système Légal';
+    document.getElementById('sidebarName').textContent = user.full_name || 'Legal System';
     document.getElementById('topbarDate').textContent  =
-      new Date().toLocaleDateString('fr-FR', {weekday:'long',day:'numeric',month:'long',year:'numeric'});
+      new Date().toLocaleDateString('en-GB', {weekday:'long',day:'numeric',month:'long',year:'numeric'});
     
     const initials = (user.full_name || 'L')
       .split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
@@ -420,7 +420,7 @@
   });
 
   // =========================================================
-  // AFFICHER/MASQUER LE FORMULAIRE
+  // SHOW/HIDE FORM
   // =========================================================
   function showRequestForm() {
     document.getElementById('requestFormCard').style.display = 'block';
@@ -432,7 +432,7 @@
   }
 
   // =========================================================
-  // SOUMETTRE UNE DEMANDE LÉGALE (AVEC DATE + HEURE)
+  // SUBMIT LEGAL REQUEST (WITH DATE + TIME)
   // =========================================================
   async function submitLegalRequest() {
     const patientId = document.getElementById('requestPatientId').value.trim();
@@ -443,47 +443,38 @@
     const reason = document.getElementById('requestReason').value.trim();
 
     if (!patientId || !caseNumber || !judgeName || !courtName || !reason) {
-      toast('Veuillez remplir tous les champs obligatoires', 'error');
+      toast('Please fill in all required fields', 'error');
       return;
     }
 
     const btn = document.querySelector('#requestFormCard .btn-primary');
     const originalText = btn.innerHTML;
-    btn.innerHTML = '<span class="spinner"></span> Envoi...';
+    btn.innerHTML = '<span class="spinner"></span> Sending...';
     btn.disabled = true;
 
     try {
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      // 🔧 AJOUTER LA DATE ET L'HEURE COMPLÈTE
-      const now = new Date();
-      const formattedDateTime = `${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}/${now.getFullYear()} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
-      
-      const newRequest = {
-        id: Date.now(),
-        patientId: patientId,
-        caseNumber: caseNumber,
-        judgeName: judgeName,
-        courtName: courtName,
-        category: category,
-        reason: reason,
-        status: 'pending',
-        submittedAt: formattedDateTime,
-        requester: user.full_name
-      };
+      const response = await fetch(`${API_URL}/legal/request`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ patientId, caseNumber, judgeName, courtName, category, reason })
+      });
 
-      let requests = JSON.parse(localStorage.getItem('legal_requests') || '[]');
-      requests.push(newRequest);
-      localStorage.setItem('legal_requests', JSON.stringify(requests));
+      const data = await response.json();
 
-      toast('✅ Demande soumise avec succès. En attente de réponse du patient.', 'success');
-      
-      hideRequestForm();
-      loadLegalRequests();
+      if (data.success) {
+        toast('✅ Request submitted successfully. Awaiting patient response.', 'success');
+        hideRequestForm();
+        loadLegalRequests();
+      } else {
+        toast(data.error || 'Error submitting', 'error');
+      }
 
     } catch(e) {
-      console.error('Erreur:', e);
-      toast('Erreur lors de la soumission', 'error');
+      console.error('Error:', e);
+      toast('Error submitting', 'error');
     } finally {
       btn.innerHTML = originalText;
       btn.disabled = false;
@@ -491,57 +482,21 @@
   }
 
   // =========================================================
-  // CHARGER LES DEMANDES LÉGALES
+  // LOAD LEGAL REQUESTS
   // =========================================================
-  async function loadLegalRequests() {
+async function loadLegalRequests() {
     const el = document.getElementById('legalRequestsList');
-    el.innerHTML = '<div class="empty">Chargement...</div>';
-
+    if (!el) return;
+    
+    el.innerHTML = '<div class="loader"></div>';
+    
     try {
-      let requests = JSON.parse(localStorage.getItem('legal_requests') || '[]');
+      const response = await fetch(`${API_URL}/legal/my-requests`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
       
-      if (requests.length === 0) {
-        requests = [
-          {
-            id: 1,
-            patientId: 'P001',
-            caseNumber: 'LS-12345',
-            judgeName: 'Hon. Smith',
-            courtName: 'Tribunal de Paris',
-            category: 3,
-            reason: 'Enquête criminelle nécessitant l\'accès aux dossiers médicaux',
-            status: 'approved',
-            submittedAt: '15/03/2025 10:30:00',
-            respondedAt: '18/03/2025 14:20:00',
-            requester: user.full_name
-          },
-          {
-            id: 2,
-            patientId: 'P002',
-            caseNumber: 'LS-12346',
-            judgeName: 'Hon. Jones',
-            courtName: 'Tribunal de Lyon',
-            category: 0,
-            reason: 'Vérification d\'identité dans le cadre d\'un litige civil',
-            status: 'pending',
-            submittedAt: '20/03/2025 09:15:00',
-            requester: user.full_name
-          },
-          {
-            id: 3,
-            patientId: 'P003',
-            caseNumber: 'LS-12347',
-            judgeName: 'Hon. Williams',
-            courtName: 'Tribunal de Marseille',
-            category: 1,
-            reason: 'Expertise médicale requise',
-            status: 'rejected',
-            submittedAt: '10/03/2025 11:45:00',
-            respondedAt: '12/03/2025 16:30:00',
-            requester: user.full_name
-          }
-        ];
-      }
+      const data = await response.json();
+      const requests = data.data || [];
 
       const pending = requests.filter(r => r.status === 'pending').length;
       const approved = requests.filter(r => r.status === 'approved').length;
@@ -552,7 +507,7 @@
       document.getElementById('statRejected').textContent = rejected;
 
       if (requests.length === 0) {
-        el.innerHTML = '<div class="empty">Aucune demande trouvée</div>';
+        el.innerHTML = '<div class="empty">No requests found</div>';
         return;
       }
 
@@ -564,29 +519,29 @@
         
         if (r.status === 'pending') {
           statusClass = 'pending';
-          statusText = 'En attente';
-          statusDetail = `Soumise le ${r.submittedAt}`;
+          statusText = 'Pending';
+          statusDetail = `Submitted on ${r.created_at ? new Date(r.created_at).toLocaleDateString('en-GB') : 'Unknown date'}`;
         } else if (r.status === 'approved') {
           statusClass = 'approved';
-          statusText = 'Approuvée ✓';
-          statusDetail = `Approuvée le ${r.respondedAt || r.submittedAt}`;
+          statusText = 'Approved ✓';
+          statusDetail = `Approved on ${r.responded_at ? new Date(r.responded_at).toLocaleDateString('en-GB') : 'Unknown date'}`;
         } else {
           statusClass = 'rejected';
-          statusText = 'Refusée ✗';
-          statusDetail = `Refusée le ${r.respondedAt || r.submittedAt}`;
+          statusText = 'Denied ✗';
+          statusDetail = `Denied on ${r.responded_at ? new Date(r.responded_at).toLocaleDateString('en-GB') : 'Unknown date'}`;
         }
 
-        const categoryNames = ['PID', 'MD', 'AFD', 'Toutes'];
+        const categoryNames = ['PID', 'MD', 'AFD', 'All'];
         
         html += `
           <div class="legal-item">
             <div class="legal-header">
-              <span class="legal-case">${r.caseNumber} - Patient ${r.patientId}</span>
+              <span class="legal-case">${r.case_number} - Patient ${r.patient_id}</span>
               <span class="legal-status ${statusClass}">${statusText}</span>
             </div>
             <div class="legal-details">
-              <strong>Juge:</strong> ${r.judgeName} · <strong>Tribunal:</strong> ${r.courtName}<br>
-              <strong>Données:</strong> ${categoryNames[r.category] || 'PID'} · <strong>Motif:</strong> ${r.reason}
+              <strong>Judge:</strong> ${r.judge_name} · <strong>Court:</strong> ${r.court_name}<br>
+              <strong>Reason:</strong> ${r.reason || 'Not specified'}
             </div>
             <div class="legal-meta">${statusDetail}</div>
           </div>
@@ -597,8 +552,8 @@
       el.innerHTML = html;
 
     } catch(e) {
-      console.error('Erreur chargement demandes:', e);
-      el.innerHTML = '<div class="empty">Erreur de chargement</div>';
+      console.error('Error loading requests:', e);
+      el.innerHTML = '<div class="empty">Loading error</div>';
     }
   }
 
@@ -610,108 +565,70 @@
       0: 'PID',
       1: 'MD',
       2: 'AFD',
-      3: 'Toutes'
+      3: 'All'
     };
-    return catNames[catCode] || 'Inconnue';
+    return catNames[catCode] || 'Unknown';
   }
 
   // =========================================================
-  // CHARGER LES PATIENTS APPROUVÉS (TRI PAR DATE + HEURE)
+  // LOAD APPROVED PATIENTS (SORT BY DATE + TIME)
   // =========================================================
   async function loadApprovedPatients() {
     const el = document.getElementById('approvedPatientsList');
     
     try {
-      let requests = JSON.parse(localStorage.getItem('legal_requests') || '[]');
-      
-      // Filtrer UNIQUEMENT les demandes approuvées
-      let approvedRequests = requests.filter(r => r.status === 'approved');
-      
-      // 🔧 TRI PAR DATE ET HEURE COMPLÈTES (plus récent en premier)
-      const parseDateTime = (dateTimeStr) => {
-        if (!dateTimeStr) return 0;
-        const parts = dateTimeStr.split(' ');
-        const dateParts = parts[0].split('/');
-        let timestamp = new Date(`${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`).getTime();
-        if (parts[1]) {
-          const timeParts = parts[1].split(':');
-          timestamp += (parseInt(timeParts[0]) * 3600000) || 0;
-          timestamp += (parseInt(timeParts[1]) * 60000) || 0;
-          timestamp += (parseInt(timeParts[2]) * 1000) || 0;
-        }
-        return timestamp;
-      };
-      
-      approvedRequests.sort((a, b) => {
-        const timeA = parseDateTime(a.respondedAt || a.submittedAt);
-        const timeB = parseDateTime(b.respondedAt || b.submittedAt);
-        return timeB - timeA; // Plus récent en premier
+      const response = await fetch(`${API_URL}/legal/my-requests`, {
+        headers: { 'Authorization': `Bearer ${token}` }
       });
       
-      console.log('📋 Demandes approuvées triées par date/heure:', approvedRequests.map(r => ({
-        patient: r.patientId,
-        case: r.caseNumber,
-        dateTime: r.respondedAt || r.submittedAt
-      })));
+      const data = await response.json();
+      const allRequests = data.data || [];
       
-      // Créer une liste unique de patients en prenant la demande la PLUS RÉCENTE
+      // Filter only approved requests
+      let approvedRequests = allRequests.filter(r => r.status === 'approved');
+      
+      // Sort by responded_at date
+      approvedRequests.sort((a, b) => {
+        const timeA = a.responded_at ? new Date(a.responded_at).getTime() : 0;
+        const timeB = b.responded_at ? new Date(b.responded_at).getTime() : 0;
+        return timeB - timeA;
+      });
+      
+      // Create unique patient list (most recent first)
       const uniquePatients = [];
       const seen = new Set();
       
       approvedRequests.forEach(r => {
-        if (!seen.has(r.patientId)) {
-          seen.add(r.patientId);
+        if (!seen.has(r.patient_id)) {
+          seen.add(r.patient_id);
           uniquePatients.push({
-            id: r.patientId,
-            caseNumber: r.caseNumber,
-            category: r.category,
-            approvedAt: r.respondedAt || r.submittedAt,
+            id: r.patient_id,
+            caseNumber: r.case_number,
+            approvedAt: r.responded_at ? new Date(r.responded_at).toLocaleDateString('en-GB') : 'Unknown date',
             requestId: r.id
           });
         }
       });
 
-      console.log('📋 Patients uniques (les plus récents par date/heure):', uniquePatients.map(p => ({
-        patient: p.id,
-        case: p.caseNumber,
-        dateTime: p.approvedAt
-      })));
-
       if (uniquePatients.length === 0) {
-        el.innerHTML = '<div class="empty">Aucun patient n\'a encore approuvé votre demande</div>';
+        el.innerHTML = '<div class="empty">No patients have approved your request yet</div>';
         return;
       }
 
       let html = '<div class="approved-patients-list">';
-      const categoryNames = ['PID', 'MD', 'AFD', 'Toutes'];
       
       uniquePatients.forEach(p => {
         const initials = p.id.substring(0,2).toUpperCase();
-        
-        // Afficher les catégories disponibles
-        let categoriesHtml = '';
-        if (p.category === 3) {
-          categoriesHtml = `
-            <span class="ap-cat">PID</span>
-            <span class="ap-cat">MD</span>
-            <span class="ap-cat">AFD</span>
-          `;
-        } else {
-          categoriesHtml = `<span class="ap-cat">${categoryNames[p.category]}</span>`;
-        }
         
         html += `
           <div class="approved-patient-item">
             <div class="ap-avatar">${initials}</div>
             <div class="ap-info">
               <div class="ap-name">Patient ${p.id}</div>
-              <div class="ap-id">Approuvé le ${p.approvedAt} · Cas #${p.caseNumber}</div>
-              <div class="ap-cats">
-                ${categoriesHtml}
-              </div>
+              <div class="ap-id">Approved on ${p.approvedAt} · Case #${p.caseNumber}</div>
             </div>
-            <button class="ap-btn" onclick="accessApprovedPatient('${p.id}', ${p.category}, '${p.caseNumber}')">
-              Accéder
+            <button class="ap-btn" onclick="accessApprovedPatient('${p.id}', 3, '${p.caseNumber}')">
+              Access
             </button>
           </div>
         `;
@@ -721,82 +638,69 @@
       el.innerHTML = html;
 
     } catch(e) {
-      console.error('Erreur chargement patients approuvés:', e);
-      el.innerHTML = '<div class="empty">Erreur de chargement</div>';
+      console.error('Error loading approved patients:', e);
+      el.innerHTML = '<div class="empty">Loading error</div>';
     }
   }
 
   // =========================================================
-  // ACCÉDER AUX DONNÉES D'UN PATIENT APPROUVÉ
+  // ACCESS DATA OF APPROVED PATIENT
   // =========================================================
   async function accessApprovedPatient(patientId, defaultCategory = 3, caseNumber = '') {
     let category = defaultCategory;
     
-    // Vérifier d'abord si une demande existe dans localStorage
-    const requests = JSON.parse(localStorage.getItem('legal_requests') || '[]');
+    // Fetch latest approved request from API for this patient
+    const res = await apiFetch(`/legal/patient-requests?patientId=${patientId}`);
+    const data = await res.json();
     
-    // Trouver la demande la PLUS RÉCENTE pour ce patient
-    const approvedRequests = requests.filter(r => r.patientId === patientId && r.status === 'approved');
+    if (!data.success || !data.data) {
+      toast('No request found for this patient', 'error');
+      return;
+    }
     
-    // Trier par date et heure
-    const parseDateTime = (dateTimeStr) => {
-      if (!dateTimeStr) return 0;
-      const parts = dateTimeStr.split(' ');
-      const dateParts = parts[0].split('/');
-      let timestamp = new Date(`${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`).getTime();
-      if (parts[1]) {
-        const timeParts = parts[1].split(':');
-        timestamp += (parseInt(timeParts[0]) * 3600000) || 0;
-        timestamp += (parseInt(timeParts[1]) * 60000) || 0;
-        timestamp += (parseInt(timeParts[2]) * 1000) || 0;
-      }
-      return timestamp;
-    };
+    // Get most recent approved request
+    const approvedRequests = data.data
+      .filter(r => r.status === 'approved')
+      .sort((a, b) => new Date(b.responded_at || b.created_at) - new Date(a.responded_at || a.created_at));
     
-    approvedRequests.sort((a, b) => {
-      const dateA = parseDateTime(a.respondedAt || a.submittedAt);
-      const dateB = parseDateTime(b.respondedAt || b.submittedAt);
-      return dateB - dateA;
-    });
+    const approvedRequest = approvedRequests[0];
     
-    const approvedRequest = approvedRequests[0]; // Prendre la plus récente
-    
-    console.log(`📋 Demande la plus récente pour ${patientId}:`, approvedRequest);
-    
-    // Si c'est "Toutes les données" (3), on demande à l'utilisateur de choisir
-    if (defaultCategory === 3 && !approvedRequest) {
+    if (!approvedRequest && defaultCategory === 3) {
+      // No approved request - ask user to select category
       const choice = prompt(
-        "Choisissez la catégorie de données à consulter :\n" +
-        "0 - Identité personnelle (PID)\n" +
-        "1 - Données médicales (MD)\n" +
-        "2 - Données financières (AFD)\n" +
-        "\nEntrez le numéro (0, 1 ou 2) :", "0"
+        "No approved request for this patient.\n\nChoose data category to view:\n" +
+        "0 - Personal Identity (PID)\n" +
+        "1 - Medical Data (MD)\n" +
+        "2 - Financial Data (AFD)\n" +
+        "\nEnter number (0, 1 or 2):", "0"
       );
       
       if (choice === null) return;
       
       category = parseInt(choice);
       if (isNaN(category) || category < 0 || category > 2) {
-        toast('Catégorie invalide', 'error');
+        toast('Invalid category', 'error');
         return;
       }
     } else if (approvedRequest && approvedRequest.category !== 3) {
+      // Single category approved - enforce it
       category = approvedRequest.category;
-      toast(`Accès approuvé pour les données ${getCategoryName(approvedRequest.category)} (cas #${approvedRequest.caseNumber})`, 'info');
+      toast(`Access approved for ${getCategoryName(approvedRequest.category)} data only (case #${approvedRequest.case_number})`, 'info');
     } else if (approvedRequest && approvedRequest.category === 3) {
+      // All data approved - let user choose
       const choice = prompt(
-        "Choisissez la catégorie de données à consulter :\n" +
-        "0 - Identité personnelle (PID)\n" +
-        "1 - Données médicales (MD)\n" +
-        "2 - Données financières (AFD)\n" +
-        `\nCas #${approvedRequest.caseNumber} approuvé le ${approvedRequest.respondedAt || approvedRequest.submittedAt}\nEntrez le numéro (0, 1 ou 2) :`, "0"
+        "Choose data category to view:\n" +
+        "0 - Personal Identity (PID)\n" +
+        "1 - Medical Data (MD)\n" +
+        "2 - Financial Data (AFD)\n" +
+        `\nCase #${approvedRequest.case_number} approved on ${approvedRequest.responded_at || approvedRequest.created_at}\nEnter number (0, 1 or 2):`, "0"
       );
       
       if (choice === null) return;
       
       category = parseInt(choice);
       if (isNaN(category) || category < 0 || category > 2) {
-        toast('Catégorie invalide', 'error');
+        toast('Invalid category', 'error');
         return;
       }
     }
@@ -821,9 +725,9 @@
       const data = await res.json();
       
       if (data.success && data.granted) {
-        const catNames = ['Identité personnelle (PID)', 'Données médicales (MD)', 'Données financières (AFD)'];
+        const catNames = ['Personal Identity (PID)', 'Medical Data (MD)', 'Financial Data (AFD)'];
         document.getElementById('modalTitle').textContent = `Patient ${patientId} — ${catNames[category]}`;
-        document.getElementById('modalSubtitle').textContent = `Décision: ${data.decision || 'Visible'}`;
+        document.getElementById('modalSubtitle').textContent = `Decision: ${data.decision || 'Visible'}`;
         document.getElementById('modalContent').textContent = JSON.stringify(data.data, null, 2);
         document.getElementById('modalTxHash').textContent = data.txHash ? `TX: ${data.txHash}` : '—';
         
@@ -832,75 +736,48 @@
         badge.className = 'decision-badge ' + ((data.decision||'').includes('Pseudo') ? 'db-pseudo' : 'db-v');
         
         openModal('dataOverlay');
-        toast('✅ Accès accordé', 'success');
-      } else {
-        if (approvedRequest && approvedRequest.status === 'approved') {
-          toast(`⚠️ Accès accordé via demande légale #${approvedRequest.caseNumber}`, 'info');
-          
-          const demoData = {
-            message: "Accès accordé via demande légale approuvée",
-            patientId: patientId,
-            category: category,
-            requestId: approvedRequest.id,
-            caseNumber: approvedRequest.caseNumber,
-            approvedAt: approvedRequest.respondedAt || approvedRequest.submittedAt,
-            judge: approvedRequest.judgeName,
-            court: approvedRequest.courtName,
-            reason: approvedRequest.reason
-          };
-          
-          document.getElementById('modalTitle').textContent = `Patient ${patientId} — Accès légal approuvé`;
-          document.getElementById('modalSubtitle').textContent = `Cas #${approvedRequest.caseNumber} · Approuvé le ${approvedRequest.respondedAt || approvedRequest.submittedAt}`;
-          document.getElementById('modalContent').textContent = JSON.stringify(demoData, null, 2);
-          document.getElementById('modalTxHash').textContent = '—';
-          
-          const badge = document.getElementById('modalDecision');
-          badge.textContent = 'Accès légal';
-          badge.className = 'decision-badge db-v';
-          
-          openModal('dataOverlay');
-        } else {
-          toast('❌ Accès refusé', 'error');
-        }
-      }
-    } catch(e) {
-      console.error('Erreur accès:', e);
-      
-      if (approvedRequest && approvedRequest.status === 'approved') {
-        toast(`⚠️ Mode démo - Accès accordé via demande #${approvedRequest.caseNumber}`, 'info');
+        toast('Access granted', 'success');
+      } else if (approvedRequest && approvedRequest.status === 'approved') {
+        toast(`Legal access approved for case #${approvedRequest.case_number}`, 'info');
         
         const demoData = {
-          message: "Accès accordé via demande légale approuvée (mode démo)",
+          message: "Access granted via approved legal request",
           patientId: patientId,
           category: category,
           requestId: approvedRequest.id,
-          caseNumber: approvedRequest.caseNumber,
-          approvedAt: approvedRequest.respondedAt || approvedRequest.submittedAt
+          caseNumber: approvedRequest.case_number,
+          approvedAt: approvedRequest.responded_at || approvedRequest.created_at,
+          judge: approvedRequest.judge_name,
+          court: approvedRequest.court_name,
+          reason: approvedRequest.reason
         };
         
-        document.getElementById('modalTitle').textContent = `Patient ${patientId} — Accès légal approuvé`;
-        document.getElementById('modalSubtitle').textContent = `Cas #${approvedRequest.caseNumber}`;
+        document.getElementById('modalTitle').textContent = `Patient ${patientId} — Legal Access Approved`;
+        document.getElementById('modalSubtitle').textContent = `Case #${approvedRequest.case_number} · Approved on ${approvedRequest.responded_at || approvedRequest.created_at}`;
         document.getElementById('modalContent').textContent = JSON.stringify(demoData, null, 2);
         document.getElementById('modalTxHash').textContent = '—';
         
         const badge = document.getElementById('modalDecision');
-        badge.textContent = 'Accès légal';
+        badge.textContent = 'Legal Access';
         badge.className = 'decision-badge db-v';
         
         openModal('dataOverlay');
       } else {
-        toast('Erreur de connexion', 'error');
+        toast('Access denied', 'error');
       }
+    } catch(e) {
+      console.error('Access error:', e);
+      toast('Connection error', 'error');
     } finally {
       if (btn) {
-        btn.innerHTML = 'Accéder';
+        btn.innerHTML = 'Access';
         btn.disabled = false;
       }
     }
   }
 
   // =========================================================
-  // FONCTIONS UTILITAIRES
+  // UTILITY FUNCTIONS
   // =========================================================
   function openModal(id)  { document.getElementById(id).classList.add('open'); }
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
@@ -921,8 +798,8 @@
   }
 
   function logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    localStorage.clear();
+    sessionStorage.clear();
     window.location.href = '/';
   }
 

@@ -1,9 +1,12 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+require('dotenv').config();
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
+const logger = require('./utils/logger');
+const { apiLimiter, authLimiter } = require('./middleware/rateLimiter');
 
 // ── IMPORT ROUTES ────────────────────────────────────────────────────────────
 const authRoutes          = require('./routes/auth');
@@ -20,6 +23,7 @@ const adminRoutes         = require('./routes/admin');
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(apiLimiter);
 
 // Serve static files from /client
 app.use(express.static(path.join(__dirname, '../client')));

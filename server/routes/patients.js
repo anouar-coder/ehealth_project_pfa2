@@ -2,40 +2,36 @@
 const express = require('express');
 const db = require('../config/database');
 const auth = require('../middleware/auth');
+const logger = require('../utils/logger');
+const { ROLES } = require('../utils/constants');
+const { getPatientByUserId } = require('../utils/helpers');
 
 const router = express.Router();
 
-// Get my patient ID
 router.get('/my-id', auth.verifyToken, async (req, res) => {
     try {
-        console.log('🔍 Fetching patient ID for user:', req.user.id);
-        
-        if (req.user.role !== 'PA') {
+        if (req.user.role !== ROLES.PA) {
             return res.status(403).json({ error: 'Access denied - patients only' });
         }
 
-        const patient = await db.get(
-            'SELECT patient_id FROM patients WHERE user_id = ?',
-            [req.user.id]
-        );
-
+        const patient = await getPatientByUserId(req.user.id);
         if (!patient) {
             return res.status(404).json({ error: 'Patient not found' });
         }
 
-        console.log('✅ Found patient:', patient.patient_id);
+        logger.info('Patients', 'Patient ID fetched', { userId: req.user.id });
+
         res.json({
             success: true,
             patientId: patient.patient_id
         });
 
     } catch (error) {
-        console.error('Error getting patient ID:', error);
+        logger.error('Patients', 'Failed to get patient ID', { error: error.message });
         res.status(500).json({ error: 'Failed to get patient ID' });
     }
 });
 
-// Get patient details by ID
 router.get('/:patientId', auth.verifyToken, async (req, res) => {
     try {
         const { patientId } = req.params;
@@ -55,7 +51,7 @@ router.get('/:patientId', auth.verifyToken, async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error getting patient:', error);
+        logger.error('Patients', 'Failed to get patient', { error: error.message });
         res.status(500).json({ error: 'Failed to get patient' });
     }
 });

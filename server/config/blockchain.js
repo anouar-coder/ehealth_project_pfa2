@@ -1,13 +1,11 @@
 // server/config/blockchain.js
 const { Web3 } = require('web3');
 
-// Connect to Ganache (your local blockchain)
 const web3 = new Web3('http://localhost:7545');
 
-// ⚠️ IMPORTANT: Replace this with your actual contract address from Remix!
-const CONTRACT_ADDRESS = '0xB02D748a0C3cdc58A398Ff879F2bdE468b920BE3'; // After deploying, paste your contract address here
+// ⚠️ IMPORTANT: Replace this with your new contract address from Remix!
+const CONTRACT_ADDRESS = '0x01acFDe7aFD7EF06c364C3D368279Cae46f0EC84';
 
-// 📋 Your ABI from Remix
 const contractABI = [
 	{
 		"anonymous": false,
@@ -20,7 +18,7 @@ const contractABI = [
 			},
 			{
 				"indexed": false,
-				"internalType": "enum EHealthAccess.Role",
+				"internalType": "uint8",
 				"name": "role",
 				"type": "uint8"
 			},
@@ -48,15 +46,20 @@ const contractABI = [
 				"type": "string"
 			},
 			{
-				"internalType": "enum EHealthAccess.DataCategory",
+				"internalType": "uint8",
 				"name": "_category",
+				"type": "uint8"
+			},
+			{
+				"internalType": "uint8",
+				"name": "_attribute",
 				"type": "uint8"
 			}
 		],
 		"name": "requestAccess",
 		"outputs": [
 			{
-				"internalType": "enum EHealthAccess.AccessLevel",
+				"internalType": "uint8",
 				"name": "decision",
 				"type": "uint8"
 			},
@@ -90,7 +93,7 @@ const contractABI = [
 				"type": "address"
 			},
 			{
-				"internalType": "enum EHealthAccess.Role",
+				"internalType": "uint8",
 				"name": "role",
 				"type": "uint8"
 			},
@@ -100,8 +103,13 @@ const contractABI = [
 				"type": "string"
 			},
 			{
-				"internalType": "enum EHealthAccess.DataCategory",
+				"internalType": "uint8",
 				"name": "category",
+				"type": "uint8"
+			},
+			{
+				"internalType": "uint8",
+				"name": "attribute",
 				"type": "uint8"
 			},
 			{
@@ -110,7 +118,7 @@ const contractABI = [
 				"type": "uint256"
 			},
 			{
-				"internalType": "enum EHealthAccess.AccessLevel",
+				"internalType": "uint8",
 				"name": "decision",
 				"type": "uint8"
 			},
@@ -118,19 +126,6 @@ const contractABI = [
 				"internalType": "bool",
 				"name": "granted",
 				"type": "bool"
-			}
-		],
-		"stateMutability": "view",
-		"type": "function"
-	},
-	{
-		"inputs": [],
-		"name": "getLogCount",
-		"outputs": [
-			{
-				"internalType": "uint256",
-				"name": "",
-				"type": "uint256"
 			}
 		],
 		"stateMutability": "view",
@@ -148,7 +143,7 @@ const contractABI = [
 						"type": "address"
 					},
 					{
-						"internalType": "enum EHealthAccess.Role",
+						"internalType": "uint8",
 						"name": "role",
 						"type": "uint8"
 					},
@@ -158,8 +153,13 @@ const contractABI = [
 						"type": "string"
 					},
 					{
-						"internalType": "enum EHealthAccess.DataCategory",
+						"internalType": "uint8",
 						"name": "category",
+						"type": "uint8"
+					},
+					{
+						"internalType": "uint8",
+						"name": "attribute",
 						"type": "uint8"
 					},
 					{
@@ -168,7 +168,7 @@ const contractABI = [
 						"type": "uint256"
 					},
 					{
-						"internalType": "enum EHealthAccess.AccessLevel",
+						"internalType": "uint8",
 						"name": "decision",
 						"type": "uint8"
 					},
@@ -187,19 +187,6 @@ const contractABI = [
 		"type": "function"
 	},
 	{
-		"inputs": [],
-		"name": "getMyRole",
-		"outputs": [
-			{
-				"internalType": "enum EHealthAccess.Role",
-				"name": "",
-				"type": "uint8"
-			}
-		],
-		"stateMutability": "view",
-		"type": "function"
-	},
-	{
 		"inputs": [
 			{
 				"internalType": "address",
@@ -210,7 +197,7 @@ const contractABI = [
 		"name": "userRoles",
 		"outputs": [
 			{
-				"internalType": "enum EHealthAccess.Role",
+				"internalType": "uint8",
 				"name": "",
 				"type": "uint8"
 			}
@@ -220,7 +207,6 @@ const contractABI = [
 	}
 ];
 
-// Create contract instance
 const contract = new web3.eth.Contract(contractABI, CONTRACT_ADDRESS);
 
 module.exports = {

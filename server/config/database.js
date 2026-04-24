@@ -89,19 +89,33 @@ db.serialize(() => {
         UNIQUE(patient_id, family_member_id)
     )`);
 
-    // Consent requests table for VConst
+// Consent requests table for VConst
     db.run(`CREATE TABLE IF NOT EXISTS consent_requests (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         request_uuid TEXT UNIQUE NOT NULL,
         patient_id TEXT NOT NULL,
         requester_id INTEGER NOT NULL,
         requester_name TEXT NOT NULL,
-        data_category INTEGER NOT NULL,
+        data_category TEXT NOT NULL,
         reason TEXT,
         status TEXT DEFAULT 'pending',
+        access_type TEXT,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         responded_at DATETIME,
         FOREIGN KEY (requester_id) REFERENCES users(id)
+    )`);
+
+    // Family relationships table
+    db.run(`CREATE TABLE IF NOT EXISTS family_relationships (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        patient_id TEXT NOT NULL,
+        family_member_id INTEGER NOT NULL,
+        relationship TEXT,
+        status TEXT DEFAULT 'pending',
+        note TEXT,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (family_member_id) REFERENCES users(id),
+        UNIQUE(patient_id, family_member_id)
     )`);
 
     // Legal requests table for VConf

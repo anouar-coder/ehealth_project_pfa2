@@ -277,10 +277,6 @@
         <div><div class="qc-label">Financial Data</div><div class="qc-sub">Billing & insurance</div></div>
         <div class="qc-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></div>
       </div>
-      <div class="quick-card" onclick="viewAuditLog()">
-        <div class="qc-icon red"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg></div>
-        <div class="qc-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></div>
-      </div>
     </div>
 
     <div class="two-col">
@@ -386,18 +382,7 @@
   </div>
 </div>
 
-<!-- LOGS MODAL -->
-<div class="overlay" id="logsOverlay" onclick="closeModal('logsOverlay')">
-  <div class="modal" onclick="event.stopPropagation()">
-    <div class="modal-head">
-      <button class="modal-close" onclick="closeModal('logsOverlay')">✕</button>
-    </div>
-    <div class="modal-body" id="logsContent">Loading…</div>
-    <div class="modal-foot" style="justify-content:flex-end;">
-      <button onclick="closeModal('logsOverlay')" class="btn-primary" style="width:auto;padding:8px 18px;">Close</button>
-    </div>
-  </div>
-</div>
+
 
 <!-- CUSTOM MODAL -->
 <div class="overlay" id="customOverlay" onclick="closeModal('customOverlay')">
@@ -500,8 +485,8 @@
   }
 
   function logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    localStorage.clear();
+    sessionStorage.clear();
     window.location.href = '/';
   }
 
